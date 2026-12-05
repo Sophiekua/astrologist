@@ -88,3 +88,10 @@ $$ select exists (select 1 from public.profiles where lower(uname) = lower(p_una
 
 revoke all on function public.my_conn(), public.conn_of(uuid), public.find_user(text, text), public.username_taken(text) from public, anon;
 grant execute on function public.my_conn(), public.conn_of(uuid), public.find_user(text, text), public.username_taken(text) to authenticated;
+
+-- Table access for signed-in users. Newer Supabase projects don't grant this automatically,
+-- which shows in the app as "permission denied for table user_docs". Row-level security above
+-- still limits every user to their own rows (and friends' primary personas).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.user_docs, public.profiles, public.personas to authenticated;
+revoke all on public.user_docs, public.profiles, public.personas from anon;
