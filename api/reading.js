@@ -54,30 +54,21 @@ export default async function handler(req, res) {
   const ac = new AbortController();
   req.on('close', () => ac.abort());
   try {
-    // `search: true` lets Claude look things up on the web (used for real cafes, restaurants
-    // and places in group plans). A long search turn can pause; we send it back to finish.
-    const tools = body.search ? [{ type: 'web_search_20260318', name: 'web_search', max_uses: 5 }] : undefined;
-    let final;
-    for (let turn = 0; turn < 3; turn++) {
-      const stream = client.beta.messages.stream(
-        {
-          model: MODEL,
-          max_tokens: 32000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default', // if a request is declined by a safety check, the API retries on a suitable fallback model
-          output_config: { effort: EFFORT[body.tier] || 'medium' },
-          ...(tools ? { tools } : {}),
-          messages,
-        },
-        { signal: ac.signal },
-      );
-      for await (const ev of stream) {
-        if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') res.write(ev.delta.text);
-      }
-      final = await stream.finalMessage();
-      if (final.stop_reason !== 'pause_turn') break;
-      messages = [...messages, { role: 'assistant', content: final.content }];
+    const stream = client.beta.messages.stream(
+      {
+        model: MODEL,
+        max_tokens: 32000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default', // if a request is declined by a safety check, the API retries on a suitable fallback model
+        output_config: { effort: EFFORT[body.tier] || 'medium' },
+        messages,
+      },
+      { signal: ac.signal },
+    );
+    for await (const ev of stream) {
+      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') res.write(ev.delta.text);
     }
+    const final = await stream.finalMessage();
     const meta = { stop: final.stop_reason };
     if (final.stop_reason === 'refusal') meta.error = 'Sorry, this request could not be completed.';
     res.end('\u0000' + JSON.stringify(meta));

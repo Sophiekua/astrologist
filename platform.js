@@ -160,7 +160,7 @@
     } catch { return blob; }
   }
   async function sample(input, opts = {}) {
-    const body = { tier: opts.modelTier || 'default', images: [], search: !!opts.search };
+    const body = { tier: opts.modelTier || 'default', images: [] };
     if (typeof input === 'string') body.prompt = input; else body.messages = input;
     for (const b of opts.images || []) { const s = await shrink(b); body.images.push({ type: s.type || 'image/png', data: await blobToB64(s) }); }
     const { data: { session: s } } = await sb.auth.getSession();
