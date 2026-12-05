@@ -95,15 +95,43 @@
     },
   };
 
+  // Friend groups: one row per person holding the groups they made and their replies
+  // (accept, votes, extra ideas). `peers` lists the people who may read the row.
+  const groups = {
+    async get() {
+      const { data, error } = await sb.from('group_docs').select('id,data');
+      fail(error);
+      return { docs: data.map((r) => ({ id: r.id, data: () => r.data })) };
+    },
+    doc(id) {
+      return {
+        async set(d) {
+          if (id !== uid()) throw new Error('You can only change your own groups');
+          const peers = [...new Set((d.peers || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)))];
+          const { error } = await sb.from('group_docs').upsert({ id, data: d, peers, updated_at: new Date().toISOString() });
+          fail(error);
+        },
+        async get() {
+          const { data, error } = await sb.from('group_docs').select('data').eq('id', id).maybeSingle();
+          fail(error);
+          return { exists: !!data, data: () => (data ? data.data : undefined) };
+        },
+      };
+    },
+  };
+
   const db = {
     collection(path) {
       if (path === 'profiles') return profiles;
+      if (path === 'groups') return groups;
       if (path === 'data/users/' + uid()) return userCollection();
       throw new Error('Unknown collection ' + path);
     },
     doc(path) {
       const m = /^profiles\/([^/]+)$/.exec(path);
       if (m) return profiles.doc(m[1]);
+      const g = /^groups\/([^/]+)$/.exec(path);
+      if (g) return groups.doc(g[1]);
       throw new Error('Unknown document ' + path);
     },
   };
@@ -132,7 +160,7 @@
     } catch { return blob; }
   }
   async function sample(input, opts = {}) {
-    const body = { tier: opts.modelTier || 'default', images: [] };
+    const body = { tier: opts.modelTier || 'default', images: [], search: !!opts.search };
     if (typeof input === 'string') body.prompt = input; else body.messages = input;
     for (const b of opts.images || []) { const s = await shrink(b); body.images.push({ type: s.type || 'image/png', data: await blobToB64(s) }); }
     const { data: { session: s } } = await sb.auth.getSession();
