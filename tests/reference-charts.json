@@ -1,0 +1,915 @@
+{
+ "source": "Swiss Ephemeris 2.10.03 (Moshier), Placidus houses, Lahiri ayanamsa; Chinese New Year from the lunarcalendar package; Life Path by Pythagorean digit sums",
+ "charts": [
+  {
+   "name": "Ulm 1879 (Einstein)",
+   "input": {
+    "date": "1879-03-14",
+    "time": "11:30",
+    "tz": 0.6661,
+    "lat": 48.3984,
+    "lon": 9.9916
+   },
+   "P": {
+    "Sun": {
+     "lon": 353.50776,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 254.52624,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 3.14393,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 16.98505,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 296.91423,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 327.48403,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 4.18982,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 151.28839,
+     "retro": true
+    },
+    "Neptune": {
+     "lon": 37.87221,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 54.72536,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 301.48036,
+     "retro": true
+    }
+   },
+   "asc": 101.64507,
+   "mc": 342.84,
+   "cusps": [
+    101.64507,
+    118.61654,
+    137.80778,
+    162.84,
+    198.33291,
+    243.10844,
+    281.64507,
+    298.61654,
+    317.80778,
+    342.84,
+    18.33291,
+    63.10844
+   ],
+   "ayanamsa": 22.17011,
+   "lifePath": 6
+  },
+  {
+   "name": "London 1948",
+   "input": {
+    "date": "1948-11-14",
+    "time": "21:14",
+    "tz": 0,
+    "lat": 51.5074,
+    "lon": -0.1278
+   },
+   "P": {
+    "Sun": {
+     "lon": 232.42256,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 30.4311,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 216.95701,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 196.38393,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 260.94863,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 269.88554,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 155.26738,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 89.92903,
+     "retro": true
+    },
+    "Neptune": {
+     "lon": 194.12902,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 136.56287,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 33.93322,
+     "retro": true
+    }
+   },
+   "asc": 125.41798,
+   "mc": 13.30926,
+   "cusps": [
+    125.41798,
+    142.17792,
+    163.6728,
+    193.30926,
+    232.94728,
+    273.86653,
+    305.41798,
+    322.17792,
+    343.6728,
+    13.30926,
+    52.94728,
+    93.86653
+   ],
+   "ayanamsa": 23.14297,
+   "lifePath": 11,
+   "chineseAnimal": "Rat",
+   "lunarNewYear": "1948-02-10"
+  },
+  {
+   "name": "New York 1963",
+   "input": {
+    "date": "1963-07-02",
+    "time": "06:45",
+    "tz": -4,
+    "lat": 40.7128,
+    "lon": -74.006
+   },
+   "P": {
+    "Sun": {
+     "lon": 99.84272,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 229.30144,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 86.65809,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 83.87026,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 165.56335,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 17.19914,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 322.44605,
+     "retro": true
+    },
+    "Uranus": {
+     "lon": 152.39125,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 223.03058,
+     "retro": true
+    },
+    "Pluto": {
+     "lon": 159.9733,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 111.02275,
+     "retro": true
+    }
+   },
+   "asc": 114.58621,
+   "mc": 7.62118,
+   "cusps": [
+    114.58621,
+    134.38803,
+    157.82946,
+    187.62118,
+    224.26046,
+    262.13185,
+    294.58621,
+    314.38803,
+    337.82946,
+    7.62118,
+    44.26046,
+    82.13185
+   ],
+   "ayanamsa": 23.34725,
+   "lifePath": 1,
+   "chineseAnimal": "Rabbit",
+   "lunarNewYear": "1963-01-25"
+  },
+  {
+   "name": "Sydney 1975",
+   "input": {
+    "date": "1975-01-23",
+    "time": "03:10",
+    "tz": 11,
+    "lat": -33.8688,
+    "lon": 151.2093
+   },
+   "P": {
+    "Sun": {
+     "lon": 302.0164,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 56.01375,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 320.51562,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 320.53493,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 270.6495,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 347.37461,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 104.11724,
+     "retro": true
+    },
+    "Uranus": {
+     "lon": 212.37841,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 251.09261,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 189.22158,
+     "retro": true
+    },
+    "North Node": {
+     "lon": 247.449,
+     "retro": true
+    }
+   },
+   "asc": 262.50622,
+   "mc": 153.16106,
+   "cusps": [
+    262.50622,
+    284.6761,
+    307.02984,
+    333.16106,
+    6.14873,
+    45.14919,
+    82.50622,
+    104.6761,
+    127.02984,
+    153.16106,
+    186.14873,
+    225.14919
+   ],
+   "ayanamsa": 23.50871,
+   "lifePath": 1,
+   "chineseAnimal": "Tiger",
+   "lunarNewYear": "1975-02-11"
+  },
+  {
+   "name": "Mumbai 1982",
+   "input": {
+    "date": "1982-09-09",
+    "time": "17:20",
+    "tz": 5.5,
+    "lat": 19.076,
+    "lon": 72.8777
+   },
+   "P": {
+    "Sun": {
+     "lon": 166.46889,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 60.50843,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 193.12593,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 151.96732,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 232.9,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 217.55033,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 200.55988,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 240.9899,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 264.27686,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 205.30854,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 99.86694,
+     "retro": true
+    }
+   },
+   "asc": 321.06875,
+   "mc": 240.72986,
+   "cusps": [
+    321.06875,
+    358.27916,
+    32.19481,
+    60.72986,
+    86.06519,
+    111.56202,
+    141.06875,
+    178.27916,
+    212.19481,
+    240.72986,
+    266.06519,
+    291.56202
+   ],
+   "ayanamsa": 23.61528,
+   "lifePath": 2,
+   "chineseAnimal": "Dog",
+   "lunarNewYear": "1982-01-25"
+  },
+  {
+   "name": "Singapore 1990",
+   "input": {
+    "date": "1990-02-04",
+    "time": "09:05",
+    "tz": 8,
+    "lat": 1.3521,
+    "lon": 103.8198
+   },
+   "P": {
+    "Sun": {
+     "lon": 314.95141,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 61.69654,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 289.99971,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 291.30763,
+     "retro": true
+    },
+    "Mars": {
+     "lon": 273.93506,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 91.51993,
+     "retro": true
+    },
+    "Saturn": {
+     "lon": 289.56285,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 277.6827,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 283.26103,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 227.71822,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 316.65892,
+     "retro": true
+    }
+   },
+   "asc": 342.48268,
+   "mc": 255.273,
+   "cusps": [
+    342.48268,
+    15.32042,
+    46.61626,
+    75.273,
+    102.72112,
+    131.27295,
+    162.48268,
+    195.32042,
+    226.61626,
+    255.273,
+    282.72112,
+    311.27295
+   ],
+   "ayanamsa": 23.71871,
+   "lifePath": 7,
+   "chineseAnimal": "Horse",
+   "lunarNewYear": "1990-01-27"
+  },
+  {
+   "name": "Sao Paulo 1999",
+   "input": {
+    "date": "1999-12-31",
+    "time": "23:59",
+    "tz": -2,
+    "lat": -23.5505,
+    "lon": -46.6333
+   },
+   "P": {
+    "Sun": {
+     "lon": 279.94346,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 218.29294,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 271.24021,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 241.06129,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 327.63958,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 25.23631,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 40.40412,
+     "retro": true
+    },
+    "Uranus": {
+     "lon": 314.78825,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 303.17815,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 251.44002,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 125.06275,
+     "retro": true
+    }
+   },
+   "asc": 170.83105,
+   "mc": 83.72185,
+   "cusps": [
+    170.83105,
+    208.38613,
+    238.41509,
+    263.72185,
+    288.23045,
+    315.89409,
+    350.83105,
+    28.38613,
+    58.41509,
+    83.72185,
+    108.23045,
+    135.89409
+   ],
+   "ayanamsa": 23.85708,
+   "lifePath": 8,
+   "chineseAnimal": "Rabbit",
+   "lunarNewYear": "1999-02-16"
+  },
+  {
+   "name": "Tokyo 2004",
+   "input": {
+    "date": "2004-02-29",
+    "time": "12:00",
+    "tz": 9,
+    "lat": 35.6762,
+    "lon": 139.6503
+   },
+   "P": {
+    "Sun": {
+     "lon": 339.86428,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 80.49482,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 336.46377,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 23.68492,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 46.41626,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 164.49694,
+     "retro": true
+    },
+    "Saturn": {
+     "lon": 96.33928,
+     "retro": true
+    },
+    "Uranus": {
+     "lon": 333.18982,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 313.85619,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 262.07938,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 44.5716,
+     "retro": true
+    }
+   },
+   "asc": 90.96897,
+   "mc": 341.48718,
+   "cusps": [
+    90.96897,
+    112.16457,
+    134.54173,
+    161.48718,
+    195.63734,
+    234.80318,
+    270.96897,
+    292.16457,
+    314.54173,
+    341.48718,
+    15.63734,
+    54.80318
+   ],
+   "ayanamsa": 23.91521,
+   "lifePath": 1,
+   "chineseAnimal": "Monkey",
+   "lunarNewYear": "2004-01-22"
+  },
+  {
+   "name": "Reykjavik 2012",
+   "input": {
+    "date": "2012-06-21",
+    "time": "00:30",
+    "tz": 0,
+    "lat": 64.1466,
+    "lon": -21.9426
+   },
+   "P": {
+    "Sun": {
+     "lon": 90.05383,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 105.79934,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 113.28703,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 68.34451,
+     "retro": true
+    },
+    "Mars": {
+     "lon": 173.6683,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 62.09209,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 202.77886,
+     "retro": true
+    },
+    "Uranus": {
+     "lon": 8.33963,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 333.08131,
+     "retro": true
+    },
+    "Pluto": {
+     "lon": 278.47974,
+     "retro": true
+    },
+    "North Node": {
+     "lon": 243.86988,
+     "retro": true
+    }
+   },
+   "asc": 284.49664,
+   "mc": 256.34895,
+   "cusps": [
+    284.49664,
+    39.13608,
+    64.68877,
+    76.34895,
+    84.68868,
+    92.72708,
+    104.49664,
+    219.13608,
+    244.68877,
+    256.34895,
+    264.68868,
+    272.72708
+   ],
+   "ayanamsa": 24.03128,
+   "lifePath": 5,
+   "chineseAnimal": "Dragon",
+   "lunarNewYear": "2012-01-23"
+  },
+  {
+   "name": "Cape Town 2020",
+   "input": {
+    "date": "2020-01-24",
+    "time": "15:45",
+    "tz": 2,
+    "lat": -33.9249,
+    "lon": 18.4241
+   },
+   "P": {
+    "Sun": {
+     "lon": 304.02251,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 300.21398,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 313.31381,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 343.03889,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 254.33171,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 282.03441,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 294.17855,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 32.72893,
+     "retro": false
+    },
+    "Neptune": {
+     "lon": 346.84847,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 293.17255,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 96.99119,
+     "retro": true
+    }
+   },
+   "asc": 64.91847,
+   "mc": 346.98513,
+   "cusps": [
+    64.91847,
+    96.2504,
+    131.53192,
+    166.98513,
+    197.83673,
+    223.16879,
+    244.91847,
+    276.2504,
+    311.53192,
+    346.98513,
+    17.83673,
+    43.16879
+   ],
+   "ayanamsa": 24.13736,
+   "lifePath": 11,
+   "chineseAnimal": "Pig",
+   "lunarNewYear": "2020-01-25"
+  },
+  {
+   "name": "Leap-day Chinese edge 1966",
+   "input": {
+    "date": "1966-01-21",
+    "time": "10:00",
+    "tz": 8,
+    "lat": 22.3193,
+    "lon": 114.1694
+   },
+   "P": {
+    "Sun": {
+     "lon": 300.57995,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 294.29704,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 290.20897,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 309.10855,
+     "retro": true
+    },
+    "Mars": {
+     "lon": 322.72369,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 82.30055,
+     "retro": true
+    },
+    "Saturn": {
+     "lon": 344.22559,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 169.30556,
+     "retro": true
+    },
+    "Neptune": {
+     "lon": 231.88446,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 168.21872,
+     "retro": true
+    },
+    "North Node": {
+     "lon": 61.58386,
+     "retro": true
+    }
+   },
+   "asc": 352.26722,
+   "mc": 264.63911,
+   "cusps": [
+    352.26722,
+    29.34066,
+    59.23583,
+    84.63911,
+    109.37297,
+    137.30806,
+    172.26722,
+    209.34066,
+    239.23583,
+    264.63911,
+    289.37297,
+    317.30806
+   ],
+   "ayanamsa": 23.38295,
+   "lifePath": 8,
+   "chineseAnimal": "Horse",
+   "lunarNewYear": "1966-01-21"
+  },
+  {
+   "name": "Lunar New Year day 2023",
+   "input": {
+    "date": "2023-01-22",
+    "time": "08:00",
+    "tz": 8,
+    "lat": 22.3193,
+    "lon": 114.1694
+   },
+   "P": {
+    "Sun": {
+     "lon": 301.67602,
+     "retro": false
+    },
+    "Moon": {
+     "lon": 303.53889,
+     "retro": false
+    },
+    "Mercury": {
+     "lon": 278.89562,
+     "retro": false
+    },
+    "Venus": {
+     "lon": 323.63598,
+     "retro": false
+    },
+    "Mars": {
+     "lon": 68.64394,
+     "retro": false
+    },
+    "Jupiter": {
+     "lon": 4.264,
+     "retro": false
+    },
+    "Saturn": {
+     "lon": 324.68397,
+     "retro": false
+    },
+    "Uranus": {
+     "lon": 44.94083,
+     "retro": true
+    },
+    "Neptune": {
+     "lon": 353.31643,
+     "retro": false
+    },
+    "Pluto": {
+     "lon": 298.33934,
+     "retro": false
+    },
+    "North Node": {
+     "lon": 39.09194,
+     "retro": true
+    }
+   },
+   "asc": 316.02337,
+   "mc": 237.53061,
+   "cusps": [
+    316.02337,
+    354.13887,
+    28.82581,
+    57.53061,
+    82.53695,
+    107.33662,
+    136.02337,
+    174.13887,
+    208.82581,
+    237.53061,
+    262.53695,
+    287.33662
+   ],
+   "ayanamsa": 24.17919,
+   "lifePath": 3,
+   "chineseAnimal": "Rabbit",
+   "lunarNewYear": "2023-01-22"
+  }
+ ]
+}
