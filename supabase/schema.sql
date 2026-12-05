@@ -95,3 +95,5 @@ grant execute on function public.my_conn(), public.conn_of(uuid), public.find_us
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.user_docs, public.profiles, public.personas to authenticated;
 revoke all on public.user_docs, public.profiles, public.personas from anon;
+
+-- Friend groups live in supabase/groups.sql (run it after this file).

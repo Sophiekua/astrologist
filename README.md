@@ -17,6 +17,7 @@ It runs on:
 | `api/config.js` | Gives the browser the public Supabase settings. |
 | `api/reading.js` | Calls the Claude API with your secret key. Only signed-in users can use it. |
 | `supabase/schema.sql` | Creates the tables, security rules and friend look-up functions. |
+| `supabase/groups.sql` | Adds the table for friend groups. Run it after `schema.sql`. |
 | `lib/` | Bundled libraries: the Astronomy Engine ephemeris, jsPDF, PDF.js and supabase-js. |
 | `places/` | Birth-place search data (GeoNames, CC BY 4.0). |
 
@@ -25,7 +26,7 @@ It runs on:
 ### 1. Supabase
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, and press **Run**.
+2. Open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, and press **Run**. Then do the same with `supabase/groups.sql`.
 3. Open **Authentication → Sign In / Providers** and make sure **Email** is enabled.
    - Leave **Confirm email** on if you want people to verify their address.
 4. Open **Authentication → URL Configuration**. Set **Site URL** to your Vercel address once you have it (step 2), for example `https://astrologist.vercel.app`. Under **Redirect URLs**, add `https://astrologist.vercel.app/reset.html` (or `https://*.vercel.app/**` to cover preview deployments too) so password reset links open the reset page at `/reset.html`.
