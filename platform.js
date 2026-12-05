@@ -187,6 +187,8 @@
 
   window.ASTRO_BACKEND = {
     ready,
+    signedIn: () => !!session,
+    aiOn: () => !!cfg.ai,
     async findUser(uname, code) {
       const { data, error } = await sb.rpc('find_user', { p_uname: uname, p_code: String(code) });
       fail(error); return data || null;

@@ -946,7 +946,7 @@ async function loadReading(cid,key,id,task,dataFn,quickFn){
     else buildDash()};
   vsw.querySelectorAll('button').forEach(b=>b.onclick=()=>{rMode=b.dataset.v;store.lset('rmode',rMode);render()});
   const gen=async()=>{
-    if(!sample){box.innerHTML='<p class="note err">Readings need Claude. Open this page on claude.ai while signed in, and allow it to ask Claude when prompted.</p>';return}
+    if(!sample){box.innerHTML='<p class="note err">Readings need Claude. '+needC()+'</p>';return}
     if(running[id])running[id].abort();const ac=new AbortController();running[id]=ac;vsw.hidden=true;
     act.innerHTML='<button class="ghost">Stop</button>';act.firstChild.onclick=()=>ac.abort();
     let lastN=-1;const prog=t=>{const hs=(t||'').split('\n').filter(l=>/^#{2,3} /.test(l)).map(l=>l.replace(/^#+ /,'').trim()),n=hs.length;if(n===lastN&&t)return;lastN=n;
@@ -995,6 +995,7 @@ const frMe=()=>FR.dir.find(p=>p.uid===store.uid);
 const frConn=()=>new Set(FR.settings.conn||[]);
 const frState=p=>{const mine=frConn().has(p.uid),theirs=(p.conn||[]).includes(store.uid);return mine&&theirs?'friend':mine?'sent':theirs&&!(FR.settings.ignored||[]).includes(p.uid)?'incoming':'none'};
 const UNAME=/^[a-z0-9_]{3,20}$/,BK=window.ASTRO_BACKEND||null;
+const needC=()=>!BK?'Open this page on claude.ai while signed in, and allow it to ask Claude when prompted.':BK.signedIn&&!BK.signedIn()?'Sign in to your Astrologist account to use it.':'The Claude connection isn\'t switched on for this site yet.';
 const b64e=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0)));
 const personaCode=()=>{const c=ownById(FR.settings.primary);return c&&FR.settings.uname?'ASTRO-'+b64e(JSON.stringify({v:1,u:FR.settings.uname,c:slimChart(c)})):''};
@@ -1135,7 +1136,7 @@ function viewForm(c){
       await pg.render({canvas:cv,viewport:vp}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,'image/png')))}
     return{imgs:imgs.filter(Boolean),text:text.replace(/[ \t]+/g,' ').slice(0,15000),pages:pdf.numPages}};
   const photoSetup=()=>{const inp=$('#file'),st=$('#pStat'),dz=$('#drop');
-    const handle=async file=>{if(!file)return;if(!sample){st.textContent='Reading photos needs Claude: open this page on claude.ai while signed in. You can still type the placements below.';return}
+    const handle=async file=>{if(!file)return;if(!sample){st.textContent='Reading photos needs Claude. '+needC()+' You can still type the placements below.';return}
       const isPDF=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');let canImg=true;
       try{const lim=await sample.limits();canImg=!!(lim&&lim.images)}catch{}
       let imgs=[file],ptext='',pnote='';
@@ -1163,7 +1164,7 @@ Look carefully for house cusps: they are usually in a table labelled "Houses", "
   f.querySelectorAll('.bzt select').forEach(x=>x.onchange=()=>{bSrc=bSrc==='photo'?'photo':'manual'});
   $('#bClear').onclick=()=>{f.querySelectorAll('.bzt select').forEach(x=>x.value='');bLuck=[];bSrc='manual';$('#bStat').textContent='Pillars cleared.'};
   {const inp=$('#bFile'),st=$('#bStat'),dz=$('#bDrop');
-    const handle=async file=>{if(!file)return;if(!sample){st.textContent='Reading a BaZi chart from a file needs Claude: open this page on claude.ai while signed in. You can still pick the pillars below.';return}
+    const handle=async file=>{if(!file)return;if(!sample){st.textContent='Reading a BaZi chart from a file needs Claude. '+needC()+' You can still pick the pillars below.';return}
       const isPDF=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');let canImg=true;try{const lim=await sample.limits();canImg=!!(lim&&lim.images)}catch{}
       let imgs=[file],ptext='';
       if(isPDF){st.innerHTML='<span class="spin"></span>Opening the PDF…';try{const r2=await pdfRead(file);imgs=r2.imgs;ptext=r2.text.replace(/--- Page \d+ ---/g,'').trim()?r2.text:''}catch{st.textContent='Sorry, that PDF could not be opened. Try a screenshot instead, or pick the pillars below.';return}}
