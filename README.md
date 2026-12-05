@@ -1,2 +1,71 @@
-# astrologist
-astrology platform
+# Astrologist
+
+An astrology platform covering Western, Vedic and Chinese astrology and numerology. It has personas, dashboards, in-depth readings written by Claude, compatibility, and friends.
+
+It runs on:
+
+- **Vercel**: hosts the site and two small server functions in `api/`.
+- **Supabase**: provides sign-up, login and the database, with row-level security.
+- **Claude API**: writes the in-depth readings and reads chart photos. This is optional, and the rest of the app works without it.
+
+## What lives where
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole app (UI, chart calculations, instant readings, dashboards, friends). |
+| `platform.js` | Connects the app to Supabase (sign-in and storage), `/api/reading` (Claude) and browser downloads. |
+| `api/config.js` | Gives the browser the public Supabase settings. |
+| `api/reading.js` | Calls the Claude API with your secret key. Only signed-in users can use it. |
+| `supabase/schema.sql` | Creates the tables, security rules and friend look-up functions. |
+| `lib/` | Bundled libraries: the Astronomy Engine ephemeris, jsPDF, PDF.js and supabase-js. |
+| `places/` | Birth-place search data (GeoNames, CC BY 4.0). |
+
+## Setup (about 15 minutes)
+
+### 1. Supabase
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, and press **Run**.
+3. Open **Authentication → Sign In / Providers** and make sure **Email** is enabled.
+   - Leave **Confirm email** on if you want people to verify their address.
+4. Open **Authentication → URL Configuration**. Set **Site URL** to your Vercel address once you have it (step 2), for example `https://astrologist.vercel.app`.
+5. Open **Project Settings → API** and copy two values for step 2:
+   - the **Project URL**;
+   - the **anon public** key.
+
+### 2. Vercel
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub, then choose **Add New → Project** and import this repository.
+2. Leave the framework preset as **Other**. There is no build step.
+3. Under **Environment Variables**, add:
+
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | Your Supabase Project URL |
+| `SUPABASE_ANON_KEY` | Your Supabase anon public key |
+| `ANTHROPIC_API_KEY` | *(optional)* A Claude API key from [console.anthropic.com](https://console.anthropic.com). It enables in-depth readings and chart-photo reading. |
+| `ANTHROPIC_MODEL` | *(optional)* The model to use. The default is `claude-opus-5-5`. |
+
+4. Press **Deploy**. Every push to `main` redeploys automatically, and other branches get preview links.
+
+### Costs to know about
+
+- Vercel's free Hobby plan is for personal, non-commercial use. Its time limit on functions can cut off very long in-depth readings. If that happens, upgrade the plan or lower `max_tokens` in `api/reading.js`.
+- The Supabase free tier is plenty for a small group of users.
+- The Claude API is billed per use. Only signed-in users can trigger it, but there is no per-user limit yet. Keep an eye on usage in the Anthropic Console, and set a spend limit there.
+
+## How privacy works
+
+- Each user's charts, readings and settings are stored in `user_docs`. The database only lets that user read or change them.
+- A friend profile (username, 4-digit code, connections) is visible only to:
+  - its owner;
+  - people the owner has sent a request to;
+  - people who have sent the owner a request.
+- A **primary persona** (in `personas`) is readable only by its owner and by **mutual** friends, meaning both people have connected.
+- Adding a friend needs their exact username and code (`find_user`). There is no way to browse other accounts.
+- Usernames can't be changed once set, and a database trigger enforces this.
+- Full names and birthplaces are never copied into the shared persona.
+
+## Local development
+
+Serve the folder with any static server to run the app in "browser only" mode, with no account and charts saved in the browser. To test sign-in and readings locally, install the [Vercel CLI](https://vercel.com/docs/cli) and run `vercel dev` with the same environment variables in a `.env.local` file. Never commit that file.
