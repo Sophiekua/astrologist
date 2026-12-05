@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reset your password · Astrologist</title>
+<style>
+:root{color-scheme:dark;--bg:#120f1a;--panel:#1d1829;--line:#30293f;--ink:#efeaf6;--mute:#a9a1bf;--acc:#ff8a78;--sup:#7fd6c4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif}
+main{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;margin-bottom:14px;text-decoration:none}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(127,214,196,.15);color:var(--sup);margin-bottom:12px}
+h1{font:400 1.5rem Marcellus,Georgia,serif;margin:0 0 6px}h1:focus{outline:none}
+p{margin:0 0 6px}.muted{color:var(--mute)}.small{font-size:.92rem}
+form{display:grid;gap:12px;margin-top:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:.95rem}
+input{font:inherit;color:var(--ink);background:#141020;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--sup);outline-offset:2px}
+.pw{position:relative}.pw input{padding-right:70px}
+.show{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--sup);font:inherit;font-size:.9rem;cursor:pointer;min-height:36px;padding:0 8px}
+button.pri,a.pri{display:block;text-align:center;text-decoration:none;font:inherit;font-weight:700;border:0;border-radius:8px;min-height:44px;padding:10px 14px;background:var(--sup);color:#0e1a17;cursor:pointer;width:100%}
+button.pri:disabled{opacity:.6;cursor:wait}
+.lnk{background:none;border:0;color:var(--sup);padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+a{color:var(--sup)}
+.msg{min-height:1.3em;margin:0}.msg.bad{color:var(--acc);font-weight:600}.msg.ok{color:var(--sup);font-weight:600}
+ul.rules{margin:2px 0 0;padding-left:1.2em;color:var(--mute);font-size:.9rem}
+ul.rules li.met{color:var(--sup)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
+<script src="lib/supabase.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ICON = {
+    key: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  };
+  let sb = null;
+
+  // Read what the email link put in the address before the client consumes it.
+  const params = new URLSearchParams(location.hash.slice(1));
+  new URLSearchParams(location.search).forEach((v, k) => { if (!params.has(k)) params.set(k, v); });
+  const linkError = params.get('error_description') || params.get('error') || '';
+  const fromLink = params.get('type') === 'recovery' || params.has('access_token') || params.has('code');
+
+  function shell(icon, title, body) {
+    app.innerHTML = `<a class="brand" href="/">✦ Astrologist</a><div class="ic" aria-hidden="true">${ICON[icon]}</div><h1 id="t" tabindex="-1">${title}</h1>${body}`;
+    setTimeout(() => $('#t').focus(), 20);
+  }
+  const say = (t, bad) => { const m = $('#m'); m.textContent = t; m.className = 'small msg ' + (bad ? 'bad' : 'ok'); };
+
+  function requestForm(note, bad) {
+    shell('mail', 'Reset your password', `<p class="muted small">Enter the email you signed up with and we’ll send a link to choose a new password.</p>
+      <form id="f" novalidate><label>Email<input type="email" id="e" autocomplete="email" required></label>
+      <button class="pri" type="submit">Send reset link</button><p class="small msg" id="m" role="status"></p></form>
+      <p class="small" style="margin-top:8px"><a href="/">Back to sign in</a></p>`);
+    if (note) say(note, bad);
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const email = $('#e').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return say('Please enter a valid email address.', 1);
+      const b = ev.submitter || $('#f button'); b.disabled = true;
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset.html' });
+        if (error) return say(/rate|seconds|too many/i.test(error.message) ? 'Please wait a minute before asking for another email.' : error.message, 1);
+        sentScreen(email);
+      } catch { say('Couldn’t reach the account service. Check your connection and try again.', 1); }
+      finally { b.disabled = false; }
+    };
+  }
+
+  function sentScreen(email) {
+    shell('mail', 'Check your email', `<p>If <strong>${esc(email)}</strong> has an account, we’ve sent a link to reset its password.</p>
+      <p class="muted small">Open the email and click <strong>Reset password</strong>. The link works once and expires after a while. Check your spam folder if it hasn’t arrived in a few minutes.</p>
+      <p class="small" style="margin-top:12px"><button class="lnk" id="again" type="button">Use a different email</button> · <a href="/">Back to sign in</a></p>`);
+    $('#again').onclick = () => requestForm();
+  }
+
+  function newPasswordForm(email) {
+    shell('key', 'Choose a new password', `<p class="muted small">${email ? 'For <strong>' + esc(email) + '</strong>. ' : ''}Use at least 8 characters. A longer phrase is stronger than a short complex one.</p>
+      <form id="f" novalidate>
+        <label>New password<span class="pw"><input type="password" id="p1" autocomplete="new-password" minlength="8" required aria-describedby="rules"><button class="show" type="button" data-for="p1" aria-pressed="false">Show</button></span></label>
+        <ul class="rules" id="rules"><li id="r8">At least 8 characters</li><li id="rm">Both passwords match</li></ul>
+        <label>Confirm new password<span class="pw"><input type="password" id="p2" autocomplete="new-password" minlength="8" required><button class="show" type="button" data-for="p2" aria-pressed="false">Show</button></span></label>
+        <button class="pri" type="submit">Save new password</button><p class="small msg" id="m" role="status"></p></form>`);
+    app.querySelectorAll('.show').forEach((b) => (b.onclick = () => {
+      const i = $('#' + b.dataset.for), on = i.type === 'password';
+      i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on);
+    }));
+    const check = () => {
+      const a = $('#p1').value, c = $('#p2').value;
+      $('#r8').className = a.length >= 8 ? 'met' : ''; $('#rm').className = a && a === c ? 'met' : '';
+    };
+    $('#p1').oninput = check; $('#p2').oninput = check;
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const pw = $('#p1').value, pw2 = $('#p2').value;
+      if (pw.length < 8) return say('Passwords need at least 8 characters.', 1);
+      if (pw !== pw2) return say('The two passwords don’t match.', 1);
+      const b = ev.submitter || $('#f button.pri'); b.disabled = true;
+      try {
+        const { error } = await sb.auth.updateUser({ password: pw });
+        if (!error) return doneScreen();
+        const code = error.code || '', m = error.message || '';
+        if (code === 'same_password' || /different from the old/i.test(m)) return say('That’s your current password. Please choose a different one.', 1);
+        if (code === 'weak_password' || /weak|pwned|leaked/i.test(m)) return say('That password is too easy to guess or has appeared in a data breach. Please choose another.', 1);
+        if (code === 'reauthentication_needed') return say('For security, sign out, then use “Forgot your password?” to get a fresh link.', 1);
+        if (error.status === 401 || error.status === 403 || /session|jwt|expired/i.test(m)) return requestForm('Your reset link has expired. Enter your email to get a new one.', 1);
+        say('Couldn’t save the password: ' + m, 1);
+      } catch { say('Couldn’t reach the account service. Check your connection and try again.', 1); }
+      finally { b.disabled = false; }
+    };
+  }
+
+  function doneScreen() {
+    shell('ok', 'Password updated', `<p>Your new password is saved. You’re signed in on this device.</p>
+      <p class="muted small">Next time, sign in with your email and the new password.</p>
+      <p style="margin-top:14px"><a class="pri" href="/">Continue to Astrologist</a></p>`);
+  }
+
+  async function start() {
+    let cfg = {};
+    try { cfg = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch {}
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+      shell('key', 'Accounts aren’t set up here', '<p class="muted">sorry this is beyond my capability: this copy of Astrologist has no account service, so there is no password to reset.</p><p class="small" style="margin-top:12px"><a href="/">Back to Astrologist</a></p>');
+      return;
+    }
+    sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    let recovered = false;
+    sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') recovered = true; });
+    const { data } = await sb.auth.getSession(); // waits for the link in the address to be exchanged for a session
+    const session = data && data.session;
+    if (fromLink || linkError) history.replaceState(null, '', location.pathname); // keep tokens out of history
+    if (linkError) return requestForm(/expired|invalid/i.test(linkError) || params.get('error_code') === 'otp_expired'
+      ? 'That reset link has expired or was already used. Enter your email to get a new one.'
+      : 'That reset link didn’t work (' + linkError.replace(/\+/g, ' ') + '). Enter your email to get a new one.', 1);
+    if (session) return newPasswordForm(session.user && session.user.email);
+    if (fromLink || recovered) return requestForm('That reset link has expired or was already used. Enter your email to get a new one.', 1);
+    requestForm();
+  }
+  start();
+})();
+</script>
+</body>
+</html>

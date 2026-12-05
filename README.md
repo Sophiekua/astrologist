@@ -28,7 +28,7 @@ It runs on:
 2. Open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, and press **Run**.
 3. Open **Authentication → Sign In / Providers** and make sure **Email** is enabled.
    - Leave **Confirm email** on if you want people to verify their address.
-4. Open **Authentication → URL Configuration**. Set **Site URL** to your Vercel address once you have it (step 2), for example `https://astrologist.vercel.app`.
+4. Open **Authentication → URL Configuration**. Set **Site URL** to your Vercel address once you have it (step 2), for example `https://astrologist.vercel.app`. Under **Redirect URLs**, add `https://astrologist.vercel.app/reset.html` (or `https://*.vercel.app/**` to cover preview deployments too) so password reset links open the reset page at `/reset.html`.
 5. Open **Project Settings → API** and copy two values for step 2:
    - the **Project URL**;
    - the **anon public** key.
