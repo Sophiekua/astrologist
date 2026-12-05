@@ -13,15 +13,15 @@ const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 function loadApp() {
   const html = read('index.html');
   const start = html.indexOf('const nrm=');
-  const numStart = html.indexOf('function numerology(');
-  const end = html.indexOf('\n}\n', numStart) + 3;
-  assert.ok(start > 0 && numStart > start && end > numStart, 'chart maths not found in index.html');
+  const last = html.indexOf('function annualPillar(');
+  const end = html.indexOf('\n', last) + 1;
+  assert.ok(start > 0 && last > start, 'chart maths not found in index.html');
   const ctx = { console, Date, Math };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(read('lib/astronomy.browser.min.js'), ctx);
   if (!ctx.Astronomy) throw new Error('Astronomy Engine did not load');
-  vm.runInContext(html.slice(start, end) + '\n;globalThis.__api={calcChart,vedic,chinese,numerology,birthUTC,ayan,nrm};', ctx);
+  vm.runInContext(html.slice(start, end) + '\n;globalThis.__api={calcChart,vedic,chinese,numerology,birthUTC,ayan,nrm,calcBazi,tenGod,HID,STEM_ZH,BR_ZH};', ctx);
   return ctx.__api;
 }
 
@@ -65,3 +65,27 @@ for (const r of ref.charts) {
     });
   });
 }
+
+// BaZi: four pillars, Luck Pillars, hidden stems and Ten Gods against lunar_python (tests/reference-bazi.json).
+const bz = JSON.parse(read('tests/reference-bazi.json'));
+const gz = (p) => api.STEM_ZH[p[0]] + api.BR_ZH[p[1]];
+const T2S = { '劫财': '劫財', '伤官': '傷官', '偏财': '偏財', '正财': '正財', '七杀': '七殺' };
+test('BaZi pillars and Luck Pillars', async (t) => {
+  for (const r of bz.charts) {
+    await t.test(`${r.date} ${r.time} ${r.gender}, new day at ${r.zi}`, () => {
+      const b = api.calcBazi({ date: r.date, time: r.time, tz: r.tz, lat: r.lat, lon: r.lon, gender: r.gender }, { zi: r.zi });
+      assert.deepEqual([gz(b.p.year), gz(b.p.month), gz(b.p.day), gz(b.p.hour)], r.pillars);
+      assert.deepEqual(Array.from(b.luck, (l) => api.STEM_ZH[l.s] + api.BR_ZH[l.b]), r.luck);
+      assert.ok(Math.abs(b.startAge - r.startAge) < 0.2, `Luck Pillar start age ${b.startAge.toFixed(2)} vs ${r.startAge}`);
+    });
+  }
+});
+test('BaZi hidden stems', () => {
+  [...'子丑寅卯辰巳午未申酉戌亥'].forEach((z, i) => assert.deepEqual(Array.from(api.HID[i], (h) => api.STEM_ZH[h]), bz.hiddenStems[z], z));
+});
+test('BaZi Ten Gods', () => {
+  for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) {
+    const k = api.STEM_ZH[a] + api.STEM_ZH[b];
+    assert.equal(api.tenGod(a, b)[1], T2S[bz.tenGods[k]] || bz.tenGods[k], k);
+  }
+});
