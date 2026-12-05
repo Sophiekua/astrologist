@@ -210,18 +210,18 @@
     let box = $('#authx');
     if (!box) { box = document.createElement('div'); box.id = 'authx'; box.className = 'authx'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'authT'); document.body.appendChild(box); }
     if (mode === 'verify') return verifyScreen(box, email0);
-    const titles = { in: 'Sign in to Astrologist', up: 'Create your account', reset: 'Reset your password', newpw: 'Choose a new password' };
+    const titles = { in: 'Sign in to Astrologist', up: 'Create your account', reset: 'Reset your password' };
     box.innerHTML = `<div class="card"><h2 id="authT">${titles[mode]}</h2>
-      <p class="small muted" style="margin:0">${mode === 'newpw' ? 'Enter a new password for your account.' : 'An account keeps your charts and readings safe across devices and lets you connect with friends.'}</p>
+      <p class="small muted" style="margin:0">An account keeps your charts and readings safe across devices and lets you connect with friends.</p>
       ${mode === 'in' || mode === 'up' ? `<div class="seg" role="group" aria-label="Account"><button type="button" data-m="in" aria-pressed="${mode === 'in'}">Sign in</button><button type="button" data-m="up" aria-pressed="${mode === 'up'}">Create account</button></div>` : ''}
       <form id="authF" novalidate>
-        ${mode !== 'newpw' ? '<label>Email<input type="email" id="authE" autocomplete="email" required></label>' : ''}
+        <label>Email<input type="email" id="authE" autocomplete="email" required></label>
         ${mode !== 'reset' ? `<label>Password<input type="password" id="authP" minlength="8" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>` : ''}
-        <button class="pri" type="submit">${{ in: 'Sign in', up: 'Create account', reset: 'Send reset link', newpw: 'Save password' }[mode]}</button>
+        <button class="pri" type="submit">${{ in: 'Sign in', up: 'Create account', reset: 'Send reset link' }[mode]}</button>
         <p class="small msg" id="authM" role="status" aria-live="polite">${esc(note)}</p>
       </form>
       <p class="small" style="margin:8px 0 0">${mode === 'in' ? '<button type="button" class="lnk" data-m="reset">Forgot your password?</button>' : mode === 'reset' ? '<button type="button" class="lnk" data-m="in">Back to sign in</button>' : ''}</p>
-      ${mode !== 'newpw' ? '<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button type="button" class="ghost" id="authGuest" style="width:100%">Continue without an account</button><p class="small muted" style="margin:6px 0 0">Charts are then kept in this browser only, and friends can only be added with persona codes.</p>' : ''}</div>`;
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button type="button" class="ghost" id="authGuest" style="width:100%">Continue without an account</button><p class="small muted" style="margin:6px 0 0">Charts are then kept in this browser only, and friends can only be added with persona codes.</p></div>`;
     const done = async () => { const { data } = await sb.auth.getSession(); session = data.session; box.remove(); const ab = $('#acctBtn'); if (ab) ab.remove(); accountButton(); resolveReady(); };
     const msg = (t, bad) => { const m = $('#authM'); m.textContent = t; m.className = 'small msg ' + (bad ? 'bad' : 'ok'); };
     box.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => gate(b.dataset.m)));
@@ -251,13 +251,9 @@
           if (!data.session) return gate('verify', '', email);
           return done();
         } else if (mode === 'reset') {
-          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset.html' });
           if (error) return msg(error.message, 1);
-          return msg('If that email has an account, a reset link is on its way.');
-        } else if (mode === 'newpw') {
-          const { error } = await sb.auth.updateUser({ password: pw });
-          if (error) return msg(error.message, 1);
-          box.remove(); location.reload(); return;
+          return msg('If that email has an account, a reset link is on its way. Open it on this device to choose a new password.');
         }
       } finally { btn.disabled = false; }
     };
@@ -303,18 +299,18 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     try { cfg = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch {}
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) { resolveReady(); return; } // not configured: app runs browser-only
+    // Reset links sent before the reset page existed land here: hand them to it with the token intact.
+    if (/(^|[#&])type=recovery(&|$)/.test(location.hash)) { location.replace('/reset.html' + location.hash); return; }
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    let recovering = false;
     sb.auth.onAuthStateChange((ev, s) => {
       session = s;
-      if (ev === 'PASSWORD_RECOVERY') { recovering = true; gate('newpw'); }
+      if (ev === 'PASSWORD_RECOVERY') location.replace('/reset.html');
     });
     const { data } = await sb.auth.getSession();
     session = data.session;
     const go = () => { accountButton(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-    if (session && !recovering) { resolveReady(); return; }
-    if (recovering) return;
+    if (session) { resolveReady(); return; }
     if (localStorage.getItem('astro:guest') === '1') { resolveReady(); return; }
     gate('in');
   }
