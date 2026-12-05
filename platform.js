@@ -287,7 +287,7 @@
     b.textContent = session ? 'Sign out' : 'Sign in';
     b.title = session ? 'Signed in as ' + session.user.email : 'Sign in to save charts to your account';
     b.onclick = () => (session ? window.ASTRO_BACKEND.signOut() : (localStorage.removeItem('astro:guest'), location.reload()));
-    head.insertBefore(b, nb || null);
+    if (nb) nb.after(b); else head.appendChild(b);
   }
 
   async function start() {

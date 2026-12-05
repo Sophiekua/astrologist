@@ -962,7 +962,7 @@ async function loadReading(cid,key,id,task,dataFn,quickFn){
 
 /* ---------- views ---------- */
 function setStatus(){const s=$('#status'),w=store.who?`Signed in as ${store.who}`:'Signed in';
-  s.textContent=store.mode==='cloud'?`${w} · your charts are private to your account`:store.why==='viewonly'||store.why==='noaccess'?`${w} · view-only access, so your charts are kept in this browser only`:(BK?'Not signed in':'Not signed in to Claude')+' · charts are kept in this browser only'}
+  s.title=store.mode==='cloud'?'Your charts are private to your account':'';s.textContent=store.mode==='cloud'?w:store.why==='viewonly'||store.why==='noaccess'?`${w} · view-only access, so your charts are kept in this browser only`:(BK?'Not signed in':'Not signed in to Claude')+' · charts are kept in this browser only'}
 function route(){const h=location.hash.slice(1);if(h==='friends')return viewFriends();if(h.startsWith('c-')&&ownById(h.slice(2)))return viewChart(h.slice(2));if(h==='new'||(!charts.length&&h!=='home-empty'))return viewForm();if(h.startsWith('edit-')&&ownById(h.slice(5)))return viewForm(ownById(h.slice(5)));viewHome()}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 
