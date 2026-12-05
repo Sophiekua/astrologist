@@ -69,3 +69,7 @@ It runs on:
 ## Local development
 
 Serve the folder with any static server to run the app in "browser only" mode, with no account and charts saved in the browser. To test sign-in and readings locally, install the [Vercel CLI](https://vercel.com/docs/cli) and run `vercel dev` with the same environment variables in a `.env.local` file. Never commit that file.
+
+## Chart accuracy test
+
+`npm test` (or `node --test tests/chart-accuracy.test.mjs`) checks the app's chart maths against 12 reference charts calculated independently with the Swiss Ephemeris: tropical planet positions and retrograde flags (within 1′), Ascendant and Midheaven (within 1′), Placidus house cusps (within 2′), the Lahiri ayanamsa (within 1′) and Moon nakshatra, Life Path numbers and the Chinese zodiac animal. It runs automatically on every push and pull request (GitHub Actions). To rebuild the reference data, run `python tests/make-reference.py` after `pip install pyswisseph lunarcalendar`.
