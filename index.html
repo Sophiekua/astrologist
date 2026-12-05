@@ -527,7 +527,7 @@ async function searchPlaces(q){
 /* ---------- state ---------- */
 let charts=[],friends=[],sample=null,astroOK=false,downloads=null;
 const ownById=id=>charts.find(c=>c.id===id),byId=id=>ownById(id)||friends.find(c=>c.id===id);
-const view={tab:'overview',hTab:'daily',hDate:todayYMD(),hMonth:todayYMD().slice(0,7),hYear:new Date().getFullYear(),report:'personality',compare:'',bond:'romantic'};
+const view={tab:'overview',hTab:'daily',hDate:todayYMD(),hMonth:todayYMD().slice(0,7),hYear:new Date().getFullYear(),report:'personality',compare:'',bond:'friendship'};
 
 /* ---------- wheel ---------- */
 function wheel(c,mini){
@@ -812,7 +812,7 @@ function todayCards(c){let o;try{o=overviewToday(c)}catch(e){console.error(e);re
   <details class="skymore"><summary>More about today's sky</summary>${wi.more.map(p=>`<p class="small">${p}</p>`).join('')}</details><p class="small muted rwhy">The same for everyone today.</p></article></div></section>`;
   return remCard+skyCard}
 /* ---------- compatibility dashboard ---------- */
-const BONDS={romantic:'Romantic',friendship:'Friendship',family:'Family'};
+const BONDS={friendship:'Friendship',romantic:'Romantic',family:'Family'};
 const BOND_W={romantic:{Venus:3,Mars:3,Moon:2.5,Sun:2,Ascendant:2,Mercury:1,Jupiter:1,Saturn:1.5,Pluto:1.5,Neptune:1,Uranus:1,'North Node':1.5},
   friendship:{Mercury:3,Jupiter:2.5,Sun:2,Moon:2,Uranus:2,Venus:2,Mars:1.5,Ascendant:1.5,Saturn:1,Neptune:1,Pluto:1,'North Node':1},
   family:{Moon:3,Saturn:2.5,Sun:2.5,Mercury:2,Ascendant:1.5,Venus:1.5,Mars:1.5,Jupiter:1.5,Pluto:1.5,Neptune:1,Uranus:1,'North Node':1}};
@@ -862,7 +862,7 @@ function tabbedDash(nut,groups){const deep=qrender.deep;const col=t=>(TONE[t]||T
   const first=groups.findIndex(g=>g.items.length),sel=first<0?0:first;
   return`<div class="qroot">${nut?`<div class="qov"><span class="small muted">Overview</span><p class="qovp">${nut}</p></div>`:''}<section class="ccard"><div class="ctabs" role="tablist">${groups.map((g,i)=>`<button role="tab" type="button" data-ct="${g.key}" aria-selected="${i===sel}">${tdot(col(g.tone))}${g.label} <span class="cn">${g.count??g.items.length}</span></button>`).join('')}${deep?'<button role="tab" type="button" data-ct="deep" aria-selected="false">In-depth</button>':''}</div>
     ${groups.map((g,i)=>`<div class="ctp" data-cp="${g.key}"${i===sel?'':' hidden'}>${pane(g)}</div>`).join('')}${deep?`<div class="ctp reading" data-cp="deep" hidden>${md(deep)}</div>`:''}</section></div>${QSRC}`}
-function compatHTML(c,b,bond){bond=BONDS[bond]?bond:'romantic';const an=esc(c.name),bn=esc(b.name),L=compatLinks(c,b,bond),G=L.filter(l=>l.good).slice(0,8),F=L.filter(l=>!l.good).slice(0,8),GT=groupThemes(L.filter(l=>l.good),bond),FT=groupThemes(L.filter(l=>!l.good),bond),BP=BOND_PL[bond],bl=BONDS[bond].toLowerCase();
+function compatHTML(c,b,bond){bond=BONDS[bond]?bond:'friendship';const an=esc(c.name),bn=esc(b.name),L=compatLinks(c,b,bond),G=L.filter(l=>l.good).slice(0,8),F=L.filter(l=>!l.good).slice(0,8),GT=groupThemes(L.filter(l=>l.good),bond),FT=groupThemes(L.filter(l=>!l.good),bond),BP=BOND_PL[bond],bl=BONDS[bond].toLowerCase();
   const sum=a=>a.reduce((s,l)=>s+l.score,0),gs=sum(L.filter(l=>l.good)),fs=sum(L.filter(l=>!l.good)),pct=gs+fs?Math.round(gs/(gs+fs)*100):50;
   const ea=balance(c.P),eb=balance(b.P),ia=ea.e.indexOf(Math.max(...ea.e)),ib=eb.e.indexOf(Math.max(...eb.e));
   const za=chinese(c,c.P),zb=chinese(b,b.P),na=numerology(c),nb=numerology(b);
