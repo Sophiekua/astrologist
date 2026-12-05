@@ -203,10 +203,11 @@
 .authx .card{max-width:420px;width:100%;margin:0}.authx h2{margin:0 0 6px}.authx form{display:grid;gap:12px;margin-top:14px}
 .authx .seg{margin-top:12px}.authx .lnk{background:none;border:0;color:var(--sup);padding:0;min-height:0;cursor:pointer;font:inherit;text-decoration:underline}
 .authx .msg{min-height:1.2em}.authx .msg.bad{color:var(--acc);font-weight:600}.authx .msg.ok{color:var(--sup);font-weight:600}
-.acctbtn{white-space:nowrap}`;
-  function gate(mode = 'in', note = '') {
+.acctbtn{white-space:nowrap}.verifyc{text-align:left}.verifyc h2:focus{outline:none}.vic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(127,214,196,.15);color:var(--sup);margin-bottom:12px}.vsteps{margin:14px 0;padding-left:1.3em;display:grid;gap:6px}`;
+  function gate(mode = 'in', note = '', email0 = '') {
     let box = $('#authx');
     if (!box) { box = document.createElement('div'); box.id = 'authx'; box.className = 'authx'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'authT'); document.body.appendChild(box); }
+    if (mode === 'verify') return verifyScreen(box, email0);
     const titles = { in: 'Sign in to Astrologist', up: 'Create your account', reset: 'Reset your password', newpw: 'Choose a new password' };
     box.innerHTML = `<div class="card"><h2 id="authT">${titles[mode]}</h2>
       <p class="small muted" style="margin:0">${mode === 'newpw' ? 'Enter a new password for your account.' : 'An account keeps your charts and readings safe across devices and lets you connect with friends.'}</p>
@@ -233,12 +234,12 @@
       try {
         if (mode === 'in') {
           const { error } = await sb.auth.signInWithPassword({ email, password: pw });
-          if (error) return msg(/confirm/i.test(error.message) ? 'Please confirm your email first, using the link we sent you.' : 'That email and password don’t match an account.', 1);
+          if (error) return /confirm/i.test(error.message) ? gate('verify', '', email) : msg('That email and password don’t match an account.', 1);
           return done();
         } else if (mode === 'up') {
           const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.origin } });
           if (error) return msg(error.message, 1);
-          if (!data.session) return gate('in', 'Account created. Check your email for a confirmation link, then sign in here.');
+          if (!data.session) return gate('verify', '', email);
           return done();
         } else if (mode === 'reset') {
           const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
@@ -252,6 +253,30 @@
       } finally { btn.disabled = false; }
     };
     setTimeout(() => { const f = box.querySelector('input'); if (f) f.focus(); }, 30);
+  }
+
+  function verifyScreen(box, email) {
+    box.setAttribute('aria-labelledby', 'authT');
+    box.innerHTML = `<div class="card verifyc"><div class="vic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h2 id="authT" tabindex="-1">Check your email to verify your account</h2>
+      <p style="margin:6px 0 0">We sent a verification link to <strong>${esc(email || 'your email address')}</strong>.</p>
+      <ol class="vsteps"><li>Open the email from Astrologist (it may come from Supabase Auth).</li><li>Click <strong>Confirm your mail</strong> in that email.</li><li>You'll come back here signed in. If not, sign in with your email and password.</li></ol>
+      <p class="small muted" style="margin:0">Can't see it after a few minutes? Check your spam or junk folder, or send it again.</p>
+      <div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="pri" id="vIn">I've verified, sign in</button><button type="button" class="ghost" id="vRe"${email ? '' : ' disabled'}>Resend verification email</button></div>
+      <p class="small msg" id="authM" role="status" aria-live="polite"></p>
+      <p class="small" style="margin:4px 0 0"><button type="button" class="lnk" id="vBack">Use a different email</button></p></div>`;
+    const msg = (t, bad) => { const m = $('#authM'); m.textContent = t; m.className = 'small msg ' + (bad ? 'bad' : 'ok'); };
+    $('#vIn').onclick = () => { gate('in'); const e = $('#authE'); if (e && email) { e.value = email; $('#authP').focus(); } };
+    $('#vBack').onclick = () => gate('up');
+    $('#vRe').onclick = async (ev) => {
+      const b = ev.currentTarget; b.disabled = true;
+      try {
+        const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin } });
+        if (error) msg(/rate|seconds|too many/i.test(error.message) ? 'Please wait a minute before asking for another email.' : error.message, 1);
+        else msg('Sent again. Check your inbox and spam folder.');
+      } finally { setTimeout(() => (b.disabled = false), 30000); }
+    };
+    setTimeout(() => $('#authT').focus(), 30);
   }
 
   function accountButton() {
