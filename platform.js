@@ -236,7 +236,14 @@
       try {
         if (mode === 'in') {
           const { error } = await sb.auth.signInWithPassword({ email, password: pw });
-          if (error) return /confirm/i.test(error.message) ? gate('verify', '', email) : msg('That email and password don’t match an account.', 1);
+          if (error) {
+            const code = error.code || '', m = error.message || '';
+            if (code === 'email_not_confirmed' || /not confirmed|confirm/i.test(m)) return gate('verify', '', email);
+            if (code === 'invalid_credentials' || /invalid login credentials/i.test(m)) return msg('The email or password is wrong. Check for typos or a saved password from another site, or use “Forgot your password?” below to set a new one.', 1);
+            if (error.status === 429 || /rate limit|too many/i.test(m)) return msg('Too many sign-in attempts. Please wait a few minutes and try again.', 1);
+            if (!error.status || /fetch|network/i.test(m)) return msg('Couldn’t reach the account service. Check your connection and try again.', 1);
+            return msg('Sign-in failed: ' + m, 1);
+          }
           return done();
         } else if (mode === 'up') {
           const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.origin } });
