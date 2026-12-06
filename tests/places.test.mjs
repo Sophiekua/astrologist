@@ -67,7 +67,8 @@ test('main search asks for culture, outdoors and sport separately so none crowds
   try { await handler({ method: 'GET', headers: { authorization: 'Bearer t' }, query: { kind: 'main', lat: '51.5', lon: '-0.1', r: '6000' } }, res); }
   finally { globalThis.fetch = real; }
   assert.equal(code, 200);
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
+  assert.ok(calls.some((u) => u.includes('entertainment.zoo') && u.includes(',25000') && u.includes('limit=20')));
   assert.ok(calls.some((u) => u.includes('limit=150') && u.includes('entertainment.museum')));
   assert.deepEqual(body.elements.map((e) => e.tags.name).sort(), ['P1', 'P2']);
 });

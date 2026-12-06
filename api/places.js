@@ -9,7 +9,9 @@
 const GROUPS = {
   food: [[['catering,commercial.food_and_drink.bakery'], 300]],
   main: [
-    [['entertainment.museum,entertainment.culture,entertainment.cinema,entertainment.zoo,entertainment.aquarium', 'entertainment'], 150],
+    [['entertainment.museum,entertainment.culture,entertainment.cinema', 'entertainment'], 150],
+    // Zoos and aquariums are few and often out of town, so they get their own small search over a wider area.
+    [['entertainment.zoo,entertainment.aquarium'], 20, 25000],
     [['leisure.park,natural.protected_area,national_park,tourism.attraction.viewpoint,tourism.sights.castle,tourism.sights.ruines,commercial.marketplace',
       'leisure.park,natural.protected_area,national_park,commercial.marketplace'], 100],
     [['sport,activity.sport_club,entertainment.bowling_alley,entertainment.miniature_golf,entertainment.water_park', 'sport'], 150],
@@ -86,12 +88,13 @@ export default async function handler(req, res) {
   const lat = +req.query.lat, lon = +req.query.lon, r = Math.round(+req.query.r || 900), [rMin, rMax] = RADIUS[kind];
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !(r >= rMin && r <= rMax)) return res.status(400).json({ message: 'Bad location.' });
   const la = lat.toFixed(4), lo = lon.toFixed(4);
-  const url = (cats, limit) => `https://api.geoapify.com/v2/places?categories=${cats}&conditions=named&filter=circle:${lo},${la},${r}` +
+  const url = (cats, limit, rad) => `https://api.geoapify.com/v2/places?categories=${cats}&conditions=named&filter=circle:${lo},${la},${rad}` +
     `&bias=proximity:${lo},${la}&limit=${limit}&lang=en&apiKey=${encodeURIComponent(key)}`;
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
-  const one = async ([lists, limit]) => {
+  const one = async ([lists, limit, wide]) => {
+    const rad = wide ? Math.max(r, wide) : r;
     let up;
-    for (const cats of lists) { up = await fetch(url(cats, limit), { signal: ac.signal }); if (up.status !== 400) break; }
+    for (const cats of lists) { up = await fetch(url(cats, limit, rad), { signal: ac.signal }); if (up.status !== 400) break; }
     if (!up.ok) { const e = new Error('upstream'); e.status = up.status; throw e; }
     return (await up.json()).features || [];
   };
