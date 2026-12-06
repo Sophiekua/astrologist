@@ -22,6 +22,16 @@ async function signedInUser(req) {
   return r.ok ? r.json() : null;
 }
 
+const CACHE_SPLIT = '\n\n<TASK>\n';
+function splitForCache(prompt) {
+  const i = prompt.lastIndexOf(CACHE_SPLIT);
+  if (i < 2000) return [{ type: 'text', text: prompt }];
+  return [
+    { type: 'text', text: prompt.slice(0, i), cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: prompt.slice(i + 2) },
+  ];
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Use POST.' });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ code: 'not_granted', message: 'In-depth readings are not set up on this site.' });
@@ -40,7 +50,9 @@ export default async function handler(req, res) {
       role: 'user',
       content: [
         ...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } })),
-        { type: 'text', text: body.prompt },
+        // The role, rules and chart data come first and are the same for every reading of one chart,
+        // so they are cached: later readings within 5 minutes pay a tenth of the input price for them.
+        ...splitForCache(body.prompt),
       ],
     }];
   } else if (Array.isArray(body.messages) && body.messages.length) {

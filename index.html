@@ -342,9 +342,9 @@ function natalKeys(P){return POINTS.filter(k=>P[k])}
 function daily(c,dateStr){
   const[Y,M,D]=dateStr.split('-').map(Number),d=new Date(Y,M-1,D,12),N=c.P,L=[],hits=[],S=[];daily.last=S;
   for(const b of TBODIES){const l=lonAt(b,d),r=b!=='Sun'&&b!=='Moon'&&speed(b,d)<0;L.push(`${b} ${fmtLon(l)}${r?' (retrograde)':''}`);
-    for(const k of natalKeys(N))for(const[n,a]of ASP){const o=Math.abs(sep(l,N[k].lon)-a);if(o<=TORB[b])S.push({b,k,n,o,th:c.cusps?houseOf(l,c.cusps):null});hits.push(`Transiting ${b} ${n.toLowerCase()} natal ${k}${N[k].house?' (natal house '+N[k].house+')':''}, ${orbTag(o)}${c.cusps?'; transiting '+b+' is in natal house '+houseOf(l,c.cusps):''}`)}}
+    for(const k of natalKeys(N))for(const[n,a]of ASP){const o=Math.abs(sep(l,N[k].lon)-a);if(o<=TORB[b]){S.push({b,k,n,o,th:c.cusps?houseOf(l,c.cusps):null});hits.push(`Transiting ${b} ${n.toLowerCase()} natal ${k}${N[k].house?' (natal house '+N[k].house+')':''}, ${orbTxt(o)}${c.cusps?'; transiting '+b+' is in natal house '+houseOf(l,c.cusps):''}`)}}}
   const ph=A().MoonPhase(d);
-  return`Date: ${dateStr} (positions at local noon)\nMoon phase: ${phaseName(ph)} (${ph.toFixed(0)}° elongation)\nTransiting positions:\n- ${L.join('\n- ')}\nTransits to the natal chart:\n- ${hits.length?hits.join('\n- '):'None within orb today.'}`;
+  return`Date: ${dateStr} (positions at local noon)\nMoon phase: ${phaseName(ph)} (${ph.toFixed(0)}° elongation)\nTransiting positions:\n- ${L.join('\n- ')}\nTransits to the natal chart (orb = how far from exact: under 1° is very strong, over 4° is mild):\n- ${hits.length?hits.join('\n- '):'None within orb today.'}`;
 }
 function events(c,start,end,bodies,orbs){
   const N=c.P,keys=natalKeys(N),ing=[],st=[],runs={},hits=[];let prev=null;
@@ -425,7 +425,7 @@ const RULES=`<HOW THIS APP SUPPLIES DATA>
   5. Use Markdown tables (a header row, a "|---|" separator row, at most 4 columns, short cells) where they present information better than prose: for example a summary of the key placements, a timeline of transits with dates, a side-by-side comparison of two charts, or dasha periods. Do not force a table where prose reads better. Every value in a table must come from <DATA>.
   6. Always end with "## Wrapping up": a short conclusion of 3 to 5 sentences that ties the main themes together, then 2 to 4 bullet points of the most important practical next steps or things to remember. It adds no new chart claims. The "Not covered" line, if any, comes after it.
   7. No code fences, no preamble, no sign-off after the wrap-up.`;
-const prompt=(task,data)=>`${AGENT}\n\n${RULES}\n\n<TASK>\n${task}\n</TASK>\n\n<DATA>\n${data}\n</DATA>`;
+const prompt=(task,data)=>`${AGENT}\n\n${RULES}\n\n<DATA>\n${data}\n</DATA>\n\n<TASK>\n${task}\n</TASK>`;
 const AREAS='General, Love & relationships, Family & home, Career & work, Money, Health & wellbeing, Travel, Personal growth';
 
 function chartData(c){
@@ -441,7 +441,7 @@ function chartData(c){
     const nc=nearCusps(P,c.cusps);L.push('Planets close to a house cusp (the app flags within 5° before an angular cusp or 2° before another cusp, and within 2° after any cusp; many astrologers read a planet just before a cusp as also acting in the next house):');
     L.push(nc.length?nc.map(x=>`- ${x.k} is ${x.d.toFixed(1)}° ${x.pos} the house ${x.h} cusp`).join('\n'):'- None');}
   if(P.Ascendant)L.push(`Chart ruler (ruler of ${signOf(P.Ascendant.lon)} rising): ${RULER[signOf(P.Ascendant.lon)]}`);
-  const as=natalAspects(P);L.push('Major aspects (calculated by the app from the placements above):');for(const x of as)L.push(`- ${x.a} ${x.type.toLowerCase()} ${x.b}, ${orbTag(x.orb)}`);
+  const as=natalAspects(P);L.push('Major aspects (calculated by the app from the placements above; orb = how far from exact: under 1° is very strong, over 4° is mild):');for(const x of as)L.push(`- ${x.a} ${x.type.toLowerCase()} ${x.b}, ${orbTxt(x.orb)}`);
   const b=balance(P);L.push(`Element count: ${ELEM.map((e,i)=>e+' '+b.e[i]).join(', ')}. Modality count: ${MODE.map((m,i)=>m+' '+b.m[i]).join(', ')}.`);
   return L.join('\n');
 }
@@ -550,7 +550,7 @@ function baziCard(c){const B=baziInfo(c);if(!B)return'';const z=chinese(c,c.P),d
 function chineseData(c){const z=chinese(c,c.P);if(!z)return'Birth date missing: Chinese signs cannot be derived.';return`Chinese year of birth: ${z.yy} ${z.element} ${z.animal} (lunar year starting ${z.newYear}; calculated by the app as the second new moon after the winter solstice)\nMonth animal (inner self, from the solar month): ${z.month||'not available'}\nHour animal (secret self): ${z.hour||'not available, birth time unknown'}\n${baziData(c)}`}
 function numData(c,when){const n=numerology(c,when);if(!n)return'Birth date missing: numerology cannot be calculated.';return`System: Pythagorean\nBirth date: ${c.date}\nFull birth name: ${c.fullName||'not given'}\nLife Path: ${n.lifePath}\nBirthday number: ${n.birthday}\nAttitude number: ${n.attitude}\n`+(n.expression?`Expression (Destiny): ${n.expression}\nSoul Urge: ${n.soul}\nPersonality: ${n.personality}\nMaturity: ${n.maturity}\n`:'Expression, Soul Urge, Personality: not available, full birth name not given\n')+`Personal Year ${when.getFullYear()}: ${n.personalYear}; Personal Month: ${n.personalMonth}; Personal Day (${when.toDateString()}): ${n.personalDay}`}
 function synastry(a,b){const L=[`Chart A: ${a.name}`,`Chart B: ${b.name}`,'Inter-chart aspects (A planet to B planet, calculated, orb ≤ 6°):'];
-  for(const x of POINTS)for(const y of POINTS){if(!a.P[x]||!b.P[y])continue;const s=sep(a.P[x].lon,b.P[y].lon);for(const[n,ang]of ASP){const o=Math.abs(s-ang);if(o<=6&&!(n!=='Conjunction'&&(x==='North Node'||y==='North Node')))L.push(`- ${a.name}'s ${x} ${n.toLowerCase()} ${b.name}'s ${y}, ${orbTag(o)}`)}}
+  for(const x of POINTS)for(const y of POINTS){if(!a.P[x]||!b.P[y])continue;const s=sep(a.P[x].lon,b.P[y].lon);for(const[n,ang]of ASP){const o=Math.abs(s-ang);if(o<=6&&!(n!=='Conjunction'&&(x==='North Node'||y==='North Node')))L.push(`- ${a.name}'s ${x} ${n.toLowerCase()} ${b.name}'s ${y}, ${orbTxt(o)}`)}}
   const za=chinese(a,a.P),zb=chinese(b,b.P);if(za&&zb)L.push(`Chinese signs: ${za.animal} and ${zb.animal}: ${chineseRelation(za.ai,ANIM.indexOf(zb.animal))}`);
   const na=numerology(a),nb=numerology(b);if(na&&nb)L.push(`Life Paths: ${na.lifePath} and ${nb.lifePath}`);{const ta=MB_OK(a.mbti),tb=MB_OK(b.mbti);if(ta&&tb)L.push(`Personality types (MBTI, self-reported): ${ta} and ${tb}. ${mbPair(ta,tb)}`)}
   return`${chartData(a)}\n\n${chartData(b)}\n\n${L.join('\n')}`}
@@ -655,6 +655,7 @@ const ic=(n,cls='ic')=>ICP[n]?`<svg class="${cls}" viewBox="0 0 24 24" aria-hidd
 const TAB_IC={overview:'sparkle',western:'wheel',vedic:'lotus',chinese:'lantern',numerology:'hash',mbti:'person',reports:'book',horoscopes:'calendar'},REP_IC={personality:'person',love:'heart',career:'briefcase',health:'health',purpose:'target',compat:'users'},HOR_IC={daily:'sun',monthly:'moon',yearly:'orbit'};
 const AREA_IC={General:'compass','Love & relationships':'heart','Family & home':'home','Career & work':'briefcase',Money:'coins','Health & wellbeing':'health',Travel:'plane','Personal growth':'sprout','Key dates':'calendar','Eclipses and turning points':'moon',"Today's transits":'star','The sky worldwide':'globe'};
 const keyIc=k=>k==='summary'?'sparkle':k==='w-planets'?'wheel':k==='w-aspects'?'planet':k==='vedic'?'lotus':k==='chinese'?'lantern':k==='numerology'?'hash':k.startsWith('rep_')?REP_IC[k.slice(4)]:k.startsWith('compat')?'users':k.startsWith('daily')?'sun':k.startsWith('monthly')?'moon':k.startsWith('yearly')?'orbit':'star';
+const orbTxt=o=>`${o<1?'exact':o<3?'close':'wide'}, ${o.toFixed(1)}° orb`;
 const orbTag=o=>`<span title="How far the aspect is from exact. Under 1° is very strong; over 4° is mild.">${o<1?'Exact':o<3?'Close':'Wide'} · ${o.toFixed(1)}°</span>`;
 const itemIc=t=>{if(AREA_IC[t])return ic(AREA_IC[t],'ic mi');const k=POINTS.find(p=>t.startsWith(p+' '));return k&&GL[k]?`<span class="mg">${GL[k]}</span>`:''};
 /* ---------- themed report dashboards ---------- */
