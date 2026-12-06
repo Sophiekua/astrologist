@@ -1,14 +1,28 @@
-// Food and drink places near a point, from Geoapify's Places API (OpenStreetMap data).
+// Places near a point for group plans, from Geoapify's Places API (OpenStreetMap data):
+// kind=food for cafés, restaurants, pubs and bars; kind=main for places to visit and sport venues.
 // The browser calls this function so the secret GEOAPIFY_KEY never leaves the server.
 // Only signed-in users can call it, so strangers can't use up the free daily allowance.
 // Docs: https://apidocs.geoapify.com/docs/places/
 
-const CATEGORIES = 'catering,commercial.food_and_drink.bakery';
-const KEEP = ['name', 'amenity', 'shop', 'cuisine', 'diet:vegan', 'diet:vegetarian', 'website', 'contact:website', 'wikipedia', 'wikidata',
+const CATEGORIES = {
+  food: ['catering,commercial.food_and_drink.bakery'],
+  // The first list is tried first; if Geoapify rejects it, the second (keys confirmed in its docs) is used.
+  main: ['entertainment,tourism,heritage,leisure.park,natural.protected_area,national_park,commercial.marketplace,sport,activity.sport_club',
+    'entertainment,heritage,leisure.park,natural.protected_area,national_park,commercial.marketplace'],
+};
+const RADIUS = { food: [200, 3000], main: [500, 8000] };
+const KEEP = ['name', 'amenity', 'shop', 'tourism', 'leisure', 'historic', 'sport', 'access', 'cuisine', 'diet:vegan', 'diet:vegetarian', 'website', 'contact:website', 'wikipedia', 'wikidata',
   'addr:suburb', 'addr:district', 'addr:city', 'opening_hours', 'outdoor_seating', 'takeaway', 'wheelchair', 'reservation', 'food',
   'cocktails', 'drink:wine', 'brand', 'fee'];
 const AMENITY = { restaurant: 'restaurant', cafe: 'cafe', bar: 'bar', taproom: 'bar', pub: 'pub', biergarten: 'biergarten',
   fast_food: 'fast_food', food_court: 'food_court', ice_cream: 'ice_cream' };
+// When Geoapify has no raw OpenStreetMap tags, rebuild the main tag from its category
+const FROM_CAT = [['entertainment.museum', 'tourism', 'museum'], ['entertainment.culture.gallery', 'tourism', 'gallery'], ['entertainment.culture.arts_centre', 'amenity', 'arts_centre'],
+  ['entertainment.culture.theatre', 'amenity', 'theatre'], ['entertainment.cinema', 'amenity', 'cinema'], ['entertainment.zoo', 'tourism', 'zoo'], ['entertainment.aquarium', 'tourism', 'aquarium'],
+  ['entertainment.bowling_alley', 'leisure', 'bowling_alley'], ['entertainment.miniature_golf', 'leisure', 'miniature_golf'], ['entertainment.water_park', 'leisure', 'water_park'],
+  ['tourism.attraction.viewpoint', 'tourism', 'viewpoint'], ['tourism.sights.castle', 'historic', 'castle'], ['leisure.park.garden', 'leisure', 'garden'],
+  ['leisure.park.nature_reserve', 'leisure', 'nature_reserve'], ['leisure.park', 'leisure', 'park'], ['commercial.marketplace', 'amenity', 'marketplace'],
+  ['sport.swimming_pool', 'leisure', 'swimming_pool'], ['sport.ice_rink', 'leisure', 'ice_rink'], ['sport.sports_centre', 'leisure', 'sports_centre']];
 const OSM_TYPE = { n: 'node', w: 'way', r: 'relation', node: 'node', way: 'way', relation: 'relation' };
 
 // Turns Geoapify GeoJSON features into the same shape the app uses for Overpass results.
@@ -22,11 +36,13 @@ export function toElements(features) {
     if (!tags.name && p.name) tags.name = String(p.name).slice(0, 200);
     if (!tags.name) continue;
     const cats = Array.isArray(p.categories) ? p.categories : [];
-    if (!tags.amenity && !tags.shop) {
+    if (!tags.amenity && !tags.shop && !tags.tourism && !tags.leisure && !tags.historic && !tags.sport) {
       const c = cats.find((x) => /^catering\.[a-z_]+/.test(x));
       const a = c && AMENITY[c.split('.')[1]];
+      const f = FROM_CAT.find(([k]) => cats.some((x) => x === k || x.startsWith(k + '.')));
       if (a) tags.amenity = a;
       else if (cats.some((x) => x.startsWith('commercial.food_and_drink.bakery'))) tags.shop = 'bakery';
+      else if (f) tags[f[1]] = f[2];
       else continue;
     }
     if (!tags.cuisine) {
@@ -61,14 +77,16 @@ export default async function handler(req, res) {
   const who = await signedInUser(req).catch(() => null);
   if (!who) return res.status(401).json({ code: 'not_granted', message: 'Please sign in to search for places.' });
 
-  const lat = +req.query.lat, lon = +req.query.lon, r = Math.round(+req.query.r || 900);
-  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !(r >= 200 && r <= 3000)) return res.status(400).json({ message: 'Bad location.' });
+  const kind = req.query.kind === 'main' ? 'main' : 'food';
+  const lat = +req.query.lat, lon = +req.query.lon, r = Math.round(+req.query.r || 900), [rMin, rMax] = RADIUS[kind];
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !(r >= rMin && r <= rMax)) return res.status(400).json({ message: 'Bad location.' });
   const la = lat.toFixed(4), lo = lon.toFixed(4);
-  const url = `https://api.geoapify.com/v2/places?categories=${CATEGORIES}&conditions=named&filter=circle:${lo},${la},${r}` +
-    `&bias=proximity:${lo},${la}&limit=300&lang=en&apiKey=${encodeURIComponent(key)}`;
+  const url = (cats) => `https://api.geoapify.com/v2/places?categories=${cats}&conditions=named&filter=circle:${lo},${la},${r}` +
+    `&bias=proximity:${lo},${la}&limit=${kind === 'main' ? 400 : 300}&lang=en&apiKey=${encodeURIComponent(key)}`;
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
   try {
-    const up = await fetch(url, { signal: ac.signal });
+    let up;
+    for (const cats of CATEGORIES[kind]) { up = await fetch(url(cats), { signal: ac.signal }); if (up.status !== 400) break; }
     if (!up.ok) return res.status(up.status === 429 ? 429 : 502).json({ code: up.status === 429 ? 'rate_limited' : 'upstream', message: 'The place service is busy right now.' });
     const j = await up.json();
     res.setHeader('Cache-Control', 'private, max-age=3600');

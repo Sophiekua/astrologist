@@ -219,9 +219,9 @@
     aiOn: () => !!cfg.ai,
     // Food and drink places from Geoapify, through /api/places so the key stays on the server
     placesOn: () => !!(cfg.places && session),
-    async places(lat, lon, r, signal) {
+    async places(lat, lon, r, signal, kind = 'food') {
       const { data: { session: s } } = await sb.auth.getSession();
-      const res = await fetch(`/api/places?lat=${lat}&lon=${lon}&r=${r}`, { headers: { authorization: 'Bearer ' + (s ? s.access_token : '') }, signal });
+      const res = await fetch(`/api/places?kind=${kind}&lat=${lat}&lon=${lon}&r=${r}`, { headers: { authorization: 'Bearer ' + (s ? s.access_token : '') }, signal });
       if (!res.ok) throw new Error('places ' + res.status);
       const j = await res.json();
       return Array.isArray(j.elements) ? j.elements : [];
