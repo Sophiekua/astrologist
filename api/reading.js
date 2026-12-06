@@ -3,7 +3,9 @@
 // Only signed-in users can call it, so strangers can't spend your API credit.
 import Anthropic from '@anthropic-ai/sdk';
 
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+// The key can be saved in Vercel as ANTHROPIC_API_KEY or CLAUDE_KEY.
+const API_KEY = process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_KEY;
+const client = new Anthropic({ apiKey: API_KEY });
 // In-depth reports and chart-photo reading use Claude Opus 5.5 for depth and accuracy.
 // Everything lighter (horoscopes, report summaries, group ideas) uses Claude Sonnet 5.5, at half the price per token.
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
@@ -34,7 +36,7 @@ function splitForCache(prompt) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Use POST.' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ code: 'not_granted', message: 'In-depth readings are not set up on this site.' });
+  if (!API_KEY) return res.status(503).json({ code: 'not_granted', message: 'In-depth readings are not set up on this site.' });
   const who = await signedInUser(req).catch(() => null);
   if (!who) return res.status(401).json({ code: 'not_granted', message: 'Please sign in to use in-depth readings.' });
 

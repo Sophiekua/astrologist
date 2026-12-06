@@ -45,7 +45,7 @@ It runs on:
 |---|---|
 | `SUPABASE_URL` | Your Supabase Project URL |
 | `SUPABASE_ANON_KEY` | Your Supabase anon public key |
-| `ANTHROPIC_API_KEY` | *(optional)* A Claude API key from [console.anthropic.com](https://console.anthropic.com). It enables in-depth readings and chart-photo reading. |
+| `ANTHROPIC_API_KEY` (or `CLAUDE_KEY`) | *(optional)* A Claude API key from [console.anthropic.com](https://console.anthropic.com). It enables in-depth readings and chart-photo reading. |
 | `GEOAPIFY_KEY` | *(optional)* A free key from [myprojects.geoapify.com](https://myprojects.geoapify.com) (3,000 requests a day). Groups then load cafés, restaurants, pubs and bars from Geoapify, with the free OpenStreetMap servers as a backup. |
 | `ANTHROPIC_MODEL` | *(optional)* The model for in-depth reports and chart-photo reading. The default is `claude-opus-5-5`. |
 | `ANTHROPIC_MODEL_LIGHT` | *(optional)* The model for horoscopes, report summaries and group ideas. The default is `claude-sonnet-5-5`, at half the price. |
