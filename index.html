@@ -1293,7 +1293,7 @@ async function loadReading(cid,key,id,task,dataFn,quickFn){
     let lastN=-1;const prog=t=>{const hs=(t||'').split('\n').filter(l=>/^#{2,3} /.test(l)).map(l=>l.replace(/^#+ /,'').trim()),n=hs.length;if(n===lastN&&t)return;lastN=n;
       box.innerHTML=`<div class="prog"><p class="ph"><span class="spin"></span>${n?`Writing section ${n}: <strong>${esc(hs[n-1])}</strong>`:'The agent is reviewing the chart data…'}</p>${n>1?`<ul>${hs.slice(0,-1).map(h=>`<li>✓ ${esc(h)}</li>`).join('')}</ul>`:''}<p class="small muted">${n>1?`${n-1} section${n>2?'s':''} complete. `:''}The result will appear here when every section is finished.</p></div>`};
     prog('');meta.textContent='';
-    try{const r=await sample(prompt(task,data),{signal:ac.signal,modelTier:'complex',cache:false,onText:({text})=>prog(text)});
+    try{const r=await sample(prompt(task,data),{signal:ac.signal,modelTier:/^(daily|monthly|yearly)_/.test(key)?'default':'complex',cache:false,onText:({text})=>prog(text)});
       rec={text:r.text,at:Date.now(),truncated:!!r.truncated};dash=null;rMode='full';let sv=true;try{await store.setR(cid,key,rec)}catch{sv=false}render();if(!sv)meta.textContent+=' · could not be saved (this browser\'s storage may be full: download the PDF or a backup file)'}
     catch(e){if(rec){render();meta.textContent=err(e)}else{showQuick();box.insertAdjacentHTML('afterbegin',`<p class="note err">${err(e)}${e&&e.text?' Nothing was saved from the unfinished reading.':''}</p>`)}}
     finally{delete running[id]}};
