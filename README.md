@@ -16,6 +16,7 @@ It runs on:
 | `platform.js` | Connects the app to Supabase (sign-in and storage), `/api/reading` (Claude) and browser downloads. |
 | `api/config.js` | Gives the browser the public Supabase settings. |
 | `api/reading.js` | Calls the Claude API with your secret key. Only signed-in users can use it. |
+| `api/places.js` | Looks up food and drink places from Geoapify with your secret key. Only signed-in users can use it. |
 | `supabase/schema.sql` | Creates the tables, security rules and friend look-up functions. |
 | `supabase/groups.sql` | Adds the table for friend groups. Run it after `schema.sql`. |
 | `lib/` | Bundled libraries: the Astronomy Engine ephemeris, jsPDF, PDF.js and supabase-js. |
@@ -45,6 +46,7 @@ It runs on:
 | `SUPABASE_URL` | Your Supabase Project URL |
 | `SUPABASE_ANON_KEY` | Your Supabase anon public key |
 | `ANTHROPIC_API_KEY` | *(optional)* A Claude API key from [console.anthropic.com](https://console.anthropic.com). It enables in-depth readings and chart-photo reading. |
+| `GEOAPIFY_KEY` | *(optional)* A free key from [myprojects.geoapify.com](https://myprojects.geoapify.com) (3,000 requests a day). Groups then load cafés, restaurants, pubs and bars from Geoapify, with the free OpenStreetMap servers as a backup. |
 | `ANTHROPIC_MODEL` | *(optional)* The model to use. The default is `claude-opus-5-5`. |
 
 4. Press **Deploy**. Every push to `main` redeploys automatically, and other branches get preview links.

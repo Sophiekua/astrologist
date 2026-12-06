@@ -217,6 +217,15 @@
     ready,
     signedIn: () => !!session,
     aiOn: () => !!cfg.ai,
+    // Food and drink places from Geoapify, through /api/places so the key stays on the server
+    placesOn: () => !!(cfg.places && session),
+    async places(lat, lon, r, signal) {
+      const { data: { session: s } } = await sb.auth.getSession();
+      const res = await fetch(`/api/places?lat=${lat}&lon=${lon}&r=${r}`, { headers: { authorization: 'Bearer ' + (s ? s.access_token : '') }, signal });
+      if (!res.ok) throw new Error('places ' + res.status);
+      const j = await res.json();
+      return Array.isArray(j.elements) ? j.elements : [];
+    },
     async findUser(uname, code) {
       const { data, error } = await sb.rpc('find_user', { p_uname: uname, p_code: String(code) });
       fail(error); return data || null;

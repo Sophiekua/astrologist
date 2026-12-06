@@ -6,5 +6,6 @@ export default function handler(req, res) {
     supabaseUrl: process.env.SUPABASE_URL || '',
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
     ai: Boolean(process.env.ANTHROPIC_API_KEY),
+    places: Boolean(process.env.GEOAPIFY_KEY),
   });
 }
