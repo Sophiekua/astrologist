@@ -711,6 +711,39 @@ const TH_LENS={'Core identity':['year','sum'],'Emotional nature':['month','tf'],
   'Public role & ambition':['sc','work'],'Work style & routine':['year','jp3'],'Money & resources':['el','sn2'],'Discipline & mastery':['watch','dom'],
   'Vitality':['organ','ei3'],'Emotional wellbeing':['month','grip'],'Energy & stress':['watch','grip2'],'Daily habits':['hour','jp4'],
   'Life direction':['sc','grow'],'Lessons & mastery':['watch','inf'],'Core purpose':['el','dom']};
+// BaZi for each report theme, from the user's own pillars. Palaces, Ten Gods, Peach Blossom and spouse stars follow the standard
+// classical rules taught in Joey Yap's BaZi: The Destiny Code and Lily Chung's The Path to Good Fortune; for reflection, not prediction.
+const TH_BZ={'Core identity':'dm','Emotional nature':'bal','How you come across':'yr','Drive & relating':'mo',
+  'How you love':'spouse','Attraction & desire':'peach','Emotional needs in love':'spouseRel','Partnership':'star','Romance & fun':'out',
+  'Public role & ambition':'off','Work style & routine':'mo2','Money & resources':'wealth','Discipline & mastery':'res',
+  'Vitality':'organ','Emotional wellbeing':'weak','Energy & stress':'clash','Daily habits':'hr',
+  'Life direction':'luck','Lessons & mastery':'lesson','Core purpose':'dmp'};
+function bzGods(B){const n=[0,0,0,0,0];B.ps.forEach((p,i)=>{if(!p)return;if(i!==2)n[elRel(B.dm,stemEl(p.s))]++;n[elRel(B.dm,stemEl(HID[p.b][0]))]++});return n}
+function bzLens(c,t){const k=TH_BZ[t];if(!k)return'';let B;try{B=baziInfo(c)}catch(e){return''}if(!B||B.dm<0)return'';
+  const dm=B.dm,de=stemEl(dm),P=B.ps,g=bzGods(B),tgN=s=>tenGod(dm,s)[0],tgT=s=>TG_T[TG.indexOf(tenGod(dm,s))][0],el=r=>EL5[((dm>>1)+r)%5],ct=(r,w)=>g[r]?`${g[r]} ${w} star${g[r]>1?'s':''}`:`no ${w} stars`;
+  const day=P[2],mo=P[1],yr=P[0],hr=P[3],wk=B.weak.filter(e=>B.cnt[e]===0);
+  const o={
+    dm:()=>`Your BaZi Day Master is ${stemYY(dm)} ${de} (${STEMS[dm]} ${STEM_ZH[dm]}), like ${DM_T[dm]}.`,
+    dmp:()=>`As a ${stemYY(dm)} ${de} Day Master, purpose tends to come through ${EL5_T[de]}.`,
+    bal:()=>`Your pillars lean most to ${B.strong}, ${REL_T[elRel(dm,B.strong)]} for your ${de} Day Master, which adds ${EL5_T[B.strong]} to how you feel.`,
+    yr:()=>yr?`Your year pillar (${STEM_ZH[yr.s]}${BR_ZH[yr.b]}) describes ${PILL_AREA[0]}; its ${tgN(yr.s)} stem colours first impressions with ${tgT(yr.s)}.`:'',
+    mo:()=>mo?`Your month pillar is the career palace; its ${tgN(mo.s)} stem points your drive towards ${tgT(mo.s)}.`:'',
+    mo2:()=>mo?`At work your month branch, the ${BR_AN[mo.b]} (${BR_EL[mo.b]}), holds ${tgN(HID[mo.b][0])} energy: ${tgT(HID[mo.b][0])}.`:'',
+    hr:()=>hr?`Your hour pillar (${PILL_AREA[3]}) carries ${tgN(hr.s)} energy, so daily plans lean towards ${tgT(hr.s)}.`:'',
+    spouse:()=>day?`Your day branch is the Spouse Palace: the ${BR_AN[day.b]} (${BR_EL[day.b]}), whose main hidden stem is ${tgN(HID[day.b][0])}, linked with ${tgT(HID[day.b][0])} in close relationships.`:'',
+    spouseRel:()=>{if(!day)return'';const r=B.rel.filter(x=>/day/i.test(x));return r.length?`In BaZi your Spouse Palace (day branch) ${r.map(x=>/clash/.test(x)?'clashes with another pillar, which traditionally brings change and a need for space in close bonds':'combines with another pillar, which traditionally brings closeness and loyalty').join(', and ')}.`:`In BaZi your Spouse Palace (the ${BR_AN[day.b]}) has no clash with your other pillars, which traditionally suggests a settled emotional base.`},
+    peach:()=>{const pb=[...new Set([yr,day].filter(Boolean).map(p=>[9,6,3,0][p.b%4]))],hit=P.some(p=>p&&pb.includes(p.b));return`Your Peach Blossom (romance) star is the ${pb.map(b=>BR_AN[b]).join(' or ')}${hit?', and it appears in your own pillars, which traditionally adds charm and attracts admirers':'; it is not in your own pillars, so attraction tends to grow through friendship and the years when that animal comes round'}.`},
+    star:()=>{const gd=c.gender;if(gd!=='male'&&gd!=='female')return day?`Your Spouse Palace holds ${BR_EL[day.b]}, ${REL_T[elRel(dm,BR_EL[day.b])]} for your ${de} Day Master, which traditionally shapes what you need from a long-term partner.`:'';const r=gd==='male'?2:3;return`Traditional BaZi reads the partner through the ${gd==='male'?'Wealth':'Influence (Officer)'} stars; your chart has ${ct(r,gd==='male'?'Wealth':'Influence')}, in ${el(r)}.`},
+    out:()=>`Fun and self-expression link to the Output stars (${el(1)} for you); you have ${ct(1,'Output')}, ${g[1]>=2?'so play and creativity come easily':g[1]?'a steady outlet for play and creativity':'so make deliberate time for play'}.`,
+    off:()=>`Ambition and status link to the Influence stars (${el(3)} for you); you have ${ct(3,'Influence')}, ${g[3]>=2?'so structure and responsibility are strong themes':g[3]?'a healthy respect for structure':'so you may prefer to set your own rules'}.`,
+    wealth:()=>`Money is read through the Wealth element, the one your ${de} Day Master controls: ${el(2)}. You have ${ct(2,'Wealth')}, ${g[2]>=2?'so opportunities with money show up often':g[2]?'pointing to steady, earned income':'so income grows best through skills and planning'}.`,
+    res:()=>`Learning and mastery link to the Resource stars (${el(4)} for you); you have ${ct(4,'Resource')}, ${g[4]>=2?'so study and mentors come naturally':g[4]?'so you learn well with support':'so build mastery through hands-on practice'}.`,
+    organ:()=>`Your pillars are strongest in ${B.strong} (traditionally ${CZ_EL[B.strong][1]})${wk.length?` and lack ${wk.join(' and ')} (${wk.map(e=>CZ_EL[e][1]).join(', ')})`:''}. This is for reflection, not medical advice.`,
+    weak:()=>wk.length?`Your pillars have no ${wk.join(' or ')}, so ${wk.map(e=>EL5_T[e]).join(' and ')} may need building on purpose to keep you emotionally balanced.`:`All five elements appear in your pillars, which BaZi reads as a well-rounded base for emotional balance.`,
+    lesson:()=>wk.length?`In BaZi your missing element is ${wk.join(' and ')}, so growing ${wk.map(e=>EL5_T[e]).join(' and ')} is a lifelong lesson.`:`Your least represented element is ${B.weak[0]}, so ${EL5_T[B.weak[0]]} is the quality to keep developing.`,
+    clash:()=>B.rel.some(x=>/clash/.test(x))?`Your pillars contain a branch clash (${B.rel.filter(x=>/clash/.test(x)).map(x=>x.replace(/ branches.*$/,'').toLowerCase()).join('; ')}), which traditionally adds restlessness, so build in recovery time.`:`Your pillars have no branch clashes, which traditionally points to steady energy; stress builds slowly rather than suddenly.`,
+    luck:()=>{const n=luckNow(B);if(n)return`Your current 10-year Luck Pillar (${STEM_ZH[n.l.s]}${BR_ZH[n.l.b]}, age ${n.l.age} to ${n.l.age+10}) brings ${n.tgS[0]} energy: ${n.sT[0]}.`;const a=annualPillar(B.year);return`This year’s pillar (${STEM_ZH[a.s]}${BR_ZH[a.b]}, ${B.year}) brings ${tgN(a.s)} energy to your direction: ${tgT(a.s)}.`}
+  }[k];return o?o():''}
 function thLens(c,t){const L=TH_LENS[t];if(!L)return[];const z=astroOK&&c.date?chinese(c,c.P):null,mt=MB_OK(c.mbti),out=[];
   if(z){const a=z.animal,sc=ANIM_SC[a],el=CZ_EL[z.element],m=czMatch(a);
     const cz={year:`Your Chinese year sign, the ${a}, is ${ANIM_T[a]}, which colours this part of you.`,year2:`People often first meet the ${a} in you: ${ANIM_T[a]}.`,
@@ -721,6 +754,7 @@ function thLens(c,t){const L=TH_LENS[t];if(!L)return[];const z=astroOK&&c.date?c
       clash:`In Chinese astrology the ${a}’s opposite sign is the ${m.clash}, so partnerships with a ${m.clash} need more patience and compromise.`,
       el:`Your ${z.element} year element adds ${el[0]}.`,organ:`Your ${z.element} year element is traditionally linked with ${el[0]}, and in Chinese medicine with ${el[1]}.`}[L[0]];
     if(cz)out.push(`<span class="lens">${ic('lantern','ic')}Chinese zodiac</span> ${cz}`)}
+  {const bz=bzLens(c,t);if(bz)out.push(`<span class="lens">${ic('clock','ic')}BaZi</span> ${bz}`)}
   if(mt){const tk=mbTemp(mt),tp=MB_TEMP[tk],X=MB_TEMP_X[tk],st=mbStack(mt),f=n=>MB_FN[st[n]];
     const mb={sum:`As ${art(mt)} ${mt} (${tp[0]}), you are ${MB_SUM[mt]}`,tf:mt[2]==='F'?`Your Feeling preference (${mt}) means you process things through values and how people feel.`:`Your Thinking preference (${mt}) means you tend to step back and make sense of feelings logically.`,
       ei:mt[0]==='E'?`As an Extravert (${mt}), you come across as outgoing and think out loud.`:`As an Introvert (${mt}), you come across as reserved at first and warm up once you trust people.`,
@@ -752,7 +786,7 @@ function repTheme(c,[t,icn,pls,hs,desc,adv],as){const P=c.P,pp=repPlacements(c,p
   const edges=[...new Set(ks.slice(0,3).map(k=>SG_GIFT[signOf(P[k].lon)][1]))];
   const tn=xa.map(a=>ASP_TONE[a.type]),tone=!tn.length?'neutral':tn.every(x=>x==='strength')?'strength':tn.every(x=>x==='challenge')?'challenge':'mixed';
   return{t,ic:icn,keys:ks,tone,sub:pp.map(p=>p.k?`${p.k} in ${signOf(P[p.k].lon)}`:`House ${p.cusp} in ${p.sg}`).join(' · '),lead:desc,
-    more:[`<h4 class="qh">Placements involved</h4>${rows}`,`<h4 class="qh">How it all works together</h4>${parts.map(x=>`<p>${x}</p>`).join('')}`,...(()=>{const lx=thLens(c,t);return lx.length?[`<h4 class="qh">Chinese zodiac and personality type</h4>${lx.map(x=>`<p class="lensp">${x}</p>`).join('')}`]:[]})(),`<div class="qadv"><h4 class="qh">Growth advice</h4><p style="margin:0 0 6px">${adv} ${edges.length?`Your growth edge here: ${edges.join('; ')}.`:''}</p></div>`]}}
+    more:[`<h4 class="qh">Placements involved</h4>${rows}`,`<h4 class="qh">How it all works together</h4>${parts.map(x=>`<p>${x}</p>`).join('')}`,...(()=>{const lx=thLens(c,t);return lx.length?[`<h4 class="qh">Chinese astrology and personality type</h4>${lx.map(x=>`<p class="lensp">${x}</p>`).join('')}`]:[]})(),`<div class="qadv"><h4 class="qh">Growth advice</h4><p style="margin:0 0 6px">${adv} ${edges.length?`Your growth edge here: ${edges.join('; ')}.`:''}</p></div>`]}}
 const tdate=h=>h.at?(h.from&&h.to&&+h.to-+h.from>864e5*2?`${fmtDate(h.from)} – ${fmtDate(h.to)}, exact ${fmtDate(h.at)}`:fmtDate(h.at)):`${orbTag((h.min??h.o))}`;
 function qtrs(s2){if(!s2.trs||!s2.trs.length)return'';
   return`<h4 class="qh">Transits</h4>${qrows(s2.trs)}
