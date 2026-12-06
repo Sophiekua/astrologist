@@ -4,7 +4,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+// In-depth reports and chart-photo reading use Claude Opus 5.5 for depth and accuracy.
+// Everything lighter (horoscopes, report summaries, group ideas) uses Claude Sonnet 5.5, at half the price per token.
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
+const LIGHT_MODEL = process.env.ANTHROPIC_MODEL_LIGHT || 'claude-sonnet-5-5';
 const EFFORT = { quick: 'low', default: 'medium', complex: 'high' };
 const MAX_PROMPT_CHARS = 400_000;
 const MAX_IMAGES = 8;
@@ -17,6 +20,16 @@ async function signedInUser(req) {
     headers: { apikey: process.env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` },
   });
   return r.ok ? r.json() : null;
+}
+
+const CACHE_SPLIT = '\n\n<TASK>\n';
+function splitForCache(prompt) {
+  const i = prompt.lastIndexOf(CACHE_SPLIT);
+  if (i < 2000) return [{ type: 'text', text: prompt }];
+  return [
+    { type: 'text', text: prompt.slice(0, i), cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: prompt.slice(i + 2) },
+  ];
 }
 
 export default async function handler(req, res) {
@@ -37,7 +50,9 @@ export default async function handler(req, res) {
       role: 'user',
       content: [
         ...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } })),
-        { type: 'text', text: body.prompt },
+        // The role, rules and chart data come first and are the same for every reading of one chart,
+        // so they are cached: later readings within 5 minutes pay a tenth of the input price for them.
+        ...splitForCache(body.prompt),
       ],
     }];
   } else if (Array.isArray(body.messages) && body.messages.length) {
@@ -56,7 +71,7 @@ export default async function handler(req, res) {
   try {
     const stream = client.beta.messages.stream(
       {
-        model: MODEL,
+        model: body.tier === 'complex' ? MODEL : LIGHT_MODEL,
         max_tokens: 32000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default', // if a request is declined by a safety check, the API retries on a suitable fallback model
