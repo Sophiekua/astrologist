@@ -4,11 +4,16 @@
 // Only signed-in users can call it, so strangers can't use up the free daily allowance.
 // Docs: https://apidocs.geoapify.com/docs/places/
 
-const CATEGORIES = {
-  food: ['catering,commercial.food_and_drink.bakery'],
-  // The first list is tried first; if Geoapify rejects it, the second (keys confirmed in its docs) is used.
-  main: ['entertainment,tourism,heritage,leisure.park,natural.protected_area,national_park,commercial.marketplace,sport,activity.sport_club',
-    'entertainment,heritage,leisure.park,natural.protected_area,national_park,commercial.marketplace'],
+// Each group is its own request with its own limit, so busy categories (sports pitches, parks) can't crowd out museums and theatres.
+// The first list in each group is tried first; if Geoapify rejects it, the second is used.
+const GROUPS = {
+  food: [[['catering,commercial.food_and_drink.bakery'], 300]],
+  main: [
+    [['entertainment.museum,entertainment.culture,entertainment.cinema,entertainment.zoo,entertainment.aquarium', 'entertainment'], 150],
+    [['leisure.park,natural.protected_area,national_park,tourism.attraction.viewpoint,tourism.sights.castle,tourism.sights.ruines,commercial.marketplace',
+      'leisure.park,natural.protected_area,national_park,commercial.marketplace'], 100],
+    [['sport,activity.sport_club,entertainment.bowling_alley,entertainment.miniature_golf,entertainment.water_park', 'sport'], 150],
+  ],
 };
 const RADIUS = { food: [200, 3000], main: [500, 8000] };
 const KEEP = ['name', 'amenity', 'shop', 'tourism', 'leisure', 'historic', 'sport', 'access', 'cuisine', 'diet:vegan', 'diet:vegetarian', 'website', 'contact:website', 'wikipedia', 'wikidata',
@@ -81,16 +86,27 @@ export default async function handler(req, res) {
   const lat = +req.query.lat, lon = +req.query.lon, r = Math.round(+req.query.r || 900), [rMin, rMax] = RADIUS[kind];
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !(r >= rMin && r <= rMax)) return res.status(400).json({ message: 'Bad location.' });
   const la = lat.toFixed(4), lo = lon.toFixed(4);
-  const url = (cats) => `https://api.geoapify.com/v2/places?categories=${cats}&conditions=named&filter=circle:${lo},${la},${r}` +
-    `&bias=proximity:${lo},${la}&limit=${kind === 'main' ? 400 : 300}&lang=en&apiKey=${encodeURIComponent(key)}`;
+  const url = (cats, limit) => `https://api.geoapify.com/v2/places?categories=${cats}&conditions=named&filter=circle:${lo},${la},${r}` +
+    `&bias=proximity:${lo},${la}&limit=${limit}&lang=en&apiKey=${encodeURIComponent(key)}`;
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
-  try {
+  const one = async ([lists, limit]) => {
     let up;
-    for (const cats of CATEGORIES[kind]) { up = await fetch(url(cats), { signal: ac.signal }); if (up.status !== 400) break; }
-    if (!up.ok) return res.status(up.status === 429 ? 429 : 502).json({ code: up.status === 429 ? 'rate_limited' : 'upstream', message: 'The place service is busy right now.' });
-    const j = await up.json();
+    for (const cats of lists) { up = await fetch(url(cats, limit), { signal: ac.signal }); if (up.status !== 400) break; }
+    if (!up.ok) { const e = new Error('upstream'); e.status = up.status; throw e; }
+    return (await up.json()).features || [];
+  };
+  try {
+    const got = await Promise.allSettled(GROUPS[kind].map(one));
+    const ok = got.filter((x) => x.status === 'fulfilled');
+    if (!ok.length) {
+      const busy = got.some((x) => x.reason && x.reason.status === 429);
+      if (got.every((x) => x.reason && x.reason.name === 'AbortError')) throw new Error('timeout');
+      return res.status(busy ? 429 : 502).json({ code: busy ? 'rate_limited' : 'upstream', message: 'The place service is busy right now.' });
+    }
+    const seen = new Set(), elements = [];
+    for (const el of toElements(ok.flatMap((x) => x.value))) { const k = el.type + el.id; if (!seen.has(k)) { seen.add(k); elements.push(el); } }
     res.setHeader('Cache-Control', 'private, max-age=3600');
-    return res.status(200).json({ elements: toElements(j.features) });
+    return res.status(200).json({ elements });
   } catch {
     return res.status(504).json({ code: 'upstream', message: 'The place service did not respond in time.' });
   } finally {

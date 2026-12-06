@@ -48,3 +48,26 @@ test('keeps places to visit and sport venues, rebuilding tags from categories wh
   assert.equal(out[1].tags.leisure, 'garden');
   assert.equal(out[2].tags.access, 'private');
 });
+
+test('main search asks for culture, outdoors and sport separately so none crowds out the others', async () => {
+  const { default: handler } = await import('../api/places.js');
+  Object.assign(process.env, { GEOAPIFY_KEY: 'k', SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a' });
+  const calls = [], real = globalThis.fetch;
+  const feat = (id, cat, raw) => ({ properties: { name: 'P' + id, lat: 51.5, lon: -0.1, categories: [cat], datasource: { raw: { osm_type: 'n', osm_id: id, ...raw } } } });
+  globalThis.fetch = async (u) => {
+    u = String(u);
+    if (u.includes('/auth/v1/user')) return { ok: true, json: async () => ({ id: 'u1' }) };
+    calls.push(u);
+    if (u.includes('categories=sport')) return { ok: false, status: 500 };
+    if (u.includes('entertainment.museum')) return { ok: true, status: 200, json: async () => ({ features: [feat(1, 'entertainment.museum', { tourism: 'museum' }), feat(2, 'leisure.park', { leisure: 'park' })] }) };
+    return { ok: true, status: 200, json: async () => ({ features: [feat(2, 'leisure.park', { leisure: 'park' })] }) };
+  };
+  let code, body;
+  const res = { setHeader() {}, status(c) { code = c; return this; }, json(b) { body = b; return this; } };
+  try { await handler({ method: 'GET', headers: { authorization: 'Bearer t' }, query: { kind: 'main', lat: '51.5', lon: '-0.1', r: '6000' } }, res); }
+  finally { globalThis.fetch = real; }
+  assert.equal(code, 200);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.some((u) => u.includes('limit=150') && u.includes('entertainment.museum')));
+  assert.deepEqual(body.elements.map((e) => e.tags.name).sort(), ['P1', 'P2']);
+});
