@@ -36,3 +36,15 @@ test('skips unnamed places and unrelated categories', () => {
   assert.equal(toElements([feat({ name: 'Bank', lat: 1, lon: 2, categories: ['service.financial'], place_id: 'y' })]).length, 0);
   assert.equal(toElements(null).length, 0);
 });
+
+test('keeps places to visit and sport venues, rebuilding tags from categories when needed', () => {
+  const out = toElements([
+    feat({ name: 'Tate Modern', lat: 1, lon: 2, categories: ['entertainment.museum'], datasource: { raw: { name: 'Tate Modern', tourism: 'museum', wikidata: 'Q193375', osm_id: 7, osm_type: 'w' } } }),
+    feat({ name: 'Kew Gardens', lat: 1, lon: 2, categories: ['leisure.park.garden'], place_id: 'k' }),
+    feat({ name: 'Private Pool', lat: 1, lon: 2, categories: ['sport.swimming_pool'], datasource: { raw: { leisure: 'swimming_pool', access: 'private', osm_id: 9, osm_type: 'n' } } }),
+  ]);
+  assert.equal(out[0].tags.tourism, 'museum');
+  assert.equal(out[0].tags.wikidata, 'Q193375');
+  assert.equal(out[1].tags.leisure, 'garden');
+  assert.equal(out[2].tags.access, 'private');
+});
