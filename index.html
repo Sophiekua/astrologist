@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181424">
 <title>Astrologist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;600;700&family=Noto+Sans+Symbols:wght@400;600&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -42,7 +43,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--panel)}
 .chip b{color:var(--sup);font-weight:600}
-.tsym{flex:none;display:inline-block;width:14px;text-align:center;font:13px/1 var(--sym);margin-right:5px}.tsym.sm{font-size:11px;margin:0 0 0 auto}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tsym{flex:none;display:inline-block;width:14px;text-align:center;font:13px/1 var(--sym);margin-right:5px}.tsym.sm{font-size:11px;margin:0 0 0 auto}.vh{position:absolute!important;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabs,.dmenu,.ctabs{scrollbar-width:none;-ms-overflow-style:none}.tabs::-webkit-scrollbar,.dmenu::-webkit-scrollbar,.ctabs::-webkit-scrollbar{display:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg2)}
 .tabs button{flex:none;border-radius:10px;background:transparent;border-color:transparent;color:var(--mute)}
@@ -218,6 +219,46 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:13px;border-top:1p
 .advd>summary{cursor:pointer;font-weight:600;color:var(--sup);padding:6px 0;list-style-position:outside}.advd>summary:focus-visible{outline:2px solid var(--sup);outline-offset:2px;border-radius:6px}.advd[open]>summary{margin-bottom:10px}#coordD{margin:4px 0 6px}.bzd>summary{color:var(--ink)}
 .lpx{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:10px;background:rgba(255,255,255,.02)}.lpl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.lpl li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}.lpl li>span{color:var(--tc);font-family:var(--sym);font-size:16px;line-height:1.4}
 .bzh{display:grid;gap:2px;font-size:13px;text-align:left;padding:6px 4px 0;border-top:1px dashed var(--line)}.bzh small{font-size:12px}.bztg{color:var(--ink)!important;font-weight:600}.lpcur td{background:rgba(127,214,196,.1)}
+
+/* ---------- phones: bottom nav; large screens: wider column ---------- */
+.bnav{display:none}
+.subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 6px;scrollbar-width:none;position:relative}.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;font-size:14px}
+.subtabs button[aria-selected=true]{background:var(--sup);border-color:var(--sup);color:#10201c}.subtabs button[aria-selected=true] .ic{color:#10201c}
+.subdesc{margin:0 0 16px;color:var(--mute);font-size:14.5px}
+.tabintro{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(127,214,196,.10),rgba(127,214,196,0));border:1px solid var(--line);font-size:15px}
+.tabintro .ic{flex:none;width:20px;height:20px;margin-top:1px;color:var(--sup)}.tabintro p{margin:0}.tabintro b{display:block;font-weight:700}
+.introc{border:1px solid rgba(127,214,196,.45);background:linear-gradient(160deg,rgba(127,214,196,.10),var(--panel) 60%);border-radius:18px;padding:18px 18px 14px;margin:0 0 22px}
+.introc h2{font-size:24px;margin:0 0 4px}.introc ul{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.introc ul li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}.introc ul li .ic{flex:none;width:18px;height:18px;margin-top:2px;color:var(--sup)}.introc ul li b{display:block}
+.introd summary{cursor:pointer;color:var(--sup);font-weight:600}.introc ol{margin:10px 0;padding-left:1.3em;display:grid;gap:6px}
+.procard{border:1px solid rgba(243,211,107,.5);background:linear-gradient(160deg,rgba(243,211,107,.12),var(--panel) 65%);border-radius:16px;padding:16px;margin:0 0 16px;display:grid;gap:12px}
+.procard .prohd{display:flex;gap:12px;align-items:flex-start}.procard .prohd>.ic{flex:none;width:22px;height:22px;color:var(--warn);margin-top:2px}.procard p{margin:4px 0 0}
+.procard button{justify-self:start}
+.promini{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:0 0 14px;border:1px solid rgba(243,211,107,.45);border-radius:14px;background:rgba(243,211,107,.07);font-size:14.5px}.promini>.ic{flex:none;width:18px;height:18px;color:var(--warn)}.promini>span{flex:1 1 220px}.promini strong{font-weight:700}.promini button{min-height:38px;padding:0 16px}
+.protag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(243,211,107,.16);color:var(--warn);font:700 12px Karla,sans-serif;letter-spacing:.04em}
+#navPro{display:inline-flex;align-items:center;gap:6px}#navPro .ic{width:16px;height:16px;color:var(--warn)}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(10,8,16,.7);display:grid;align-items:end;justify-items:center}
+.sheet>.card{width:min(520px,100%);margin:0;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:760px){.sheet{align-items:center}.sheet>.card{border-radius:22px}}
+.sheet h2{margin:0 0 4px}.sheet .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:70;background:var(--panel);border:1px solid var(--sup);color:var(--ink);padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:min(92vw,480px);font-size:15px}
+footer details summary{cursor:pointer;color:var(--sup)}
+@media(max-width:759px){
+  header.top{padding:10px 16px;gap:8px}header.top #navHome,header.top #navFriends,header.top #navNew,header.top #acctBtn,header.top #navPro{display:none}.status{display:none}
+  .bnav{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(24,20,36,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;border:0;border-radius:14px;background:none;color:var(--mute);font:600 12px Karla,sans-serif;position:relative}
+  .bnav button .ic{width:23px;height:23px;margin:0;color:currentColor;fill:none;stroke:currentColor;stroke-width:1.8}
+  .bnav button[aria-current=page]{color:var(--sup)}.bnav button[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--sup)}
+  .bnav .bnadd .ic{width:30px;height:30px;padding:5px;border-radius:999px;background:var(--acc);color:#1a0f12;stroke:#1a0f12}
+  .bnav .nbadge{position:absolute;top:5px;left:calc(50% + 4px);margin:0}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .band{padding:20px 16px}.tabs{padding:8px 12px}.tabs button{min-height:40px;padding:0 14px;font-size:14px}
+  .hero{gap:14px}.hero .wheel{max-width:250px}.hero h1{font-size:36px}
+  .hero .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;position:relative}.hero .chips .chip{flex:none}
+  h2{font-size:24px}.card{padding:16px}
+}
+@media(min-width:1600px){.wrap{max-width:1440px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -230,7 +271,7 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:13px;border-top:1p
   <button class="pri" id="navNew">Add a chart</button>
 </header>
 <main id="app"><div class="band wrap"><p class="muted">Loading your charts…</p></div></main>
-<footer><div class="wrap">Positions are calculated with the open-source Astronomy Engine ephemeris (tropical zodiac, Placidus houses; Vedic uses the Lahiri ayanamsa). Interpretations are written by Claude following the agent rules shown in each reading, drawing on the traditions documented by astro.com, Cafe Astrology and classical texts. Group places come from OpenStreetMap (© OpenStreetMap contributors, ODbL). Place search uses GeoNames data (CC BY 4.0) with time zones matched to the nearest listed city; time zone offsets come from the IANA time zone database. Astrology is for reflection, not a substitute for medical, legal or financial advice.</div></footer>
+<footer><div class="wrap"><p style="margin:0 0 6px">Astrology is for reflection, not a substitute for medical, legal or financial advice.</p><details class="srcd"><summary>Sources and methods</summary><p style="margin:8px 0 0">Positions are calculated with the open-source Astronomy Engine ephemeris (tropical zodiac, Placidus houses; Vedic uses the Lahiri ayanamsa). Interpretations are written by Claude following the agent rules shown in each reading, drawing on the traditions documented by astro.com, Cafe Astrology and classical texts. Group places come from OpenStreetMap (© OpenStreetMap contributors, ODbL). Place search uses GeoNames data (CC BY 4.0) with time zones matched to the nearest listed city; time zone offsets come from the IANA time zone database.</p></details></div></footer>
 <div id="dlg"></div>
 <script src="lib/supabase.js"></script>
 <script src="platform.js"></script>
@@ -668,7 +709,7 @@ const art=w=>/^[aeiou]/i.test(w)?'an':'a';
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 /* item: {t,sub,tone,lead,more:[..],chips:[..]} | {h:'group heading'} */
 /* ---------- icons ---------- */
-const ICP={check:'M5 12.5l4.5 4.5L19 7.5',eye:'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',cup:'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',cake:'M4 20h16M5 20v-7h14v7M5 16c2 1 3-1 5 0s3 1 5 0s3-1 4 0M12 13V9M12 6v.01',ball:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l3.5 2.5l-1.3 4h-4.4l-1.3-4zM12 8V3.5M15.5 10.5l4.3-1.4M14.2 14.5l2.7 3.7M9.8 14.5l-2.7 3.7M8.5 10.5L4.2 9.1',leaf:'M5 21c0-9 6-15 16-16c-1 10-7 16-16 16zM5 21l8-8',snow:'M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2l3-2M9 20l3-2l3 2',up:'M7 11v10H4V11zM7 11l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7',down:'M17 13V3h3v10zM17 13l-4 8a3 3 0 0 1-3-3v-4H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17',chef:'M6 13.9A4 4 0 0 1 7.6 6.1a5 5 0 0 1 8.8 0A4 4 0 0 1 18 13.9V21H6zM6 17h12',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z',sparkle:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',wheel:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',lotus:'M12 20c-4 0-8-3-9-7 3 0 6 2 9 7zm0 0c4 0 8-3 9-7-3 0-6 2-9 7zm0 0c-2-3-2-9 0-14 2 5 2 11 0 14z',lantern:'M9 3h6M12 3v2M7 8c0-2 2-3 5-3s5 1 5 3v6c0 2-2 3-5 3s-5-1-5-3zM10 17v3h4v-3M7 11h10',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',briefcase:'M3 8h18v12H3zM8 8V5h8v3M3 13h18',coins:'M12 4c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3zM5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5',health:'M3 12h4l2-5 4 10 2-5h6',plane:'M2 13l20-8-6 16-4-6zM12 15l4-6',sprout:'M12 20v-8M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-5-6-5 0 4 2 5 6 5',compass:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z',users:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.5 4 2.8 4 6',globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',sun:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',orbit:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',person:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8',target:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2',planet:'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M3 16c3-1 8-4 18-9',key:'M14 10a4 4 0 1 0-1 2.6L21 21M17 17l2-2',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2'};
+const ICP={plus:'M12 5v14M5 12h14',lock:'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',crown:'M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5zM5 19h14',check:'M5 12.5l4.5 4.5L19 7.5',eye:'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',cup:'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',cake:'M4 20h16M5 20v-7h14v7M5 16c2 1 3-1 5 0s3 1 5 0s3-1 4 0M12 13V9M12 6v.01',ball:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l3.5 2.5l-1.3 4h-4.4l-1.3-4zM12 8V3.5M15.5 10.5l4.3-1.4M14.2 14.5l2.7 3.7M9.8 14.5l-2.7 3.7M8.5 10.5L4.2 9.1',leaf:'M5 21c0-9 6-15 16-16c-1 10-7 16-16 16zM5 21l8-8',snow:'M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2l3-2M9 20l3-2l3 2',up:'M7 11v10H4V11zM7 11l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7',down:'M17 13V3h3v10zM17 13l-4 8a3 3 0 0 1-3-3v-4H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17',chef:'M6 13.9A4 4 0 0 1 7.6 6.1a5 5 0 0 1 8.8 0A4 4 0 0 1 18 13.9V21H6zM6 17h12',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z',sparkle:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',wheel:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',lotus:'M12 20c-4 0-8-3-9-7 3 0 6 2 9 7zm0 0c4 0 8-3 9-7-3 0-6 2-9 7zm0 0c-2-3-2-9 0-14 2 5 2 11 0 14z',lantern:'M9 3h6M12 3v2M7 8c0-2 2-3 5-3s5 1 5 3v6c0 2-2 3-5 3s-5-1-5-3zM10 17v3h4v-3M7 11h10',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',briefcase:'M3 8h18v12H3zM8 8V5h8v3M3 13h18',coins:'M12 4c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3zM5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5',health:'M3 12h4l2-5 4 10 2-5h6',plane:'M2 13l20-8-6 16-4-6zM12 15l4-6',sprout:'M12 20v-8M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-5-6-5 0 4 2 5 6 5',compass:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.5 8.5l-2 5-5 2 2-5z',users:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.5 4 2.8 4 6',globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',sun:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',orbit:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',person:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8',target:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2',planet:'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M3 16c3-1 8-4 18-9',key:'M14 10a4 4 0 1 0-1 2.6L21 21M17 17l2-2',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2'};
 const ic=(n,cls='ic')=>ICP[n]?`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`:'';
 const TAB_IC={overview:'sparkle',western:'wheel',vedic:'lotus',chinese:'lantern',numerology:'hash',mbti:'person',reports:'book',horoscopes:'calendar'},REP_IC={personality:'person',love:'heart',career:'briefcase',health:'health',purpose:'target',compat:'users'},HOR_IC={daily:'sun',monthly:'moon',yearly:'orbit'};
 const AREA_IC={General:'compass','Love & relationships':'heart','Family & home':'home','Career & work':'briefcase',Money:'coins','Health & wellbeing':'health',Travel:'plane','Personal growth':'sprout','Key dates':'calendar','Eclipses and turning points':'moon',"Today's transits":'star','The sky worldwide':'globe'};
@@ -1348,7 +1389,7 @@ async function loadReading(cid,key,id,task,dataFn,quickFn){
     box.querySelectorAll('.jump').forEach(b=>b.onclick=()=>{rMode='full';store.lset('rmode',rMode);render();full(+b.dataset.i)});
     const cur=box.querySelector('.dmenu [aria-current=true]');if(cur&&cur.parentElement.scrollWidth>cur.parentElement.clientWidth)cur.parentElement.scrollTo({left:cur.offsetLeft-20,behavior:'smooth'})};
   const qview=()=>{let h='';qrender.deep=null;try{h=quickFn?quickFn():''}catch(e){console.error(e);h='<p class="note err">The quick reading could not be built for this chart.</p>'}finally{qrender.deep=null}return`<div class="quick">${h}</div>`};
-  const cta=()=>sample?`<div class="cta"><div><strong>Want more depth?</strong><p class="small muted" style="margin:2px 0 0">The in-depth reading is written by Claude from the same data, with a paragraph per chart factor and sources, and you can download it as a PDF. It takes a minute or two.</p></div><button class="pri" data-a="gen">Get the in-depth reading</button></div>`:'';
+  const cta=()=>!sample&&proLocked()?proMini():sample?`<div class="cta"><div><strong>Want more depth?</strong><p class="small muted" style="margin:2px 0 0">Claude writes a detailed reading from the same data, with sources and a PDF download. It takes a minute or two.</p></div><button class="pri" data-a="gen">Get the in-depth reading</button></div>`:'';
   const showQuick=()=>{box.innerHTML=cta()+qview();const b=box.querySelector('[data-a=gen]');if(b)b.onclick=()=>gen();meta.textContent='';act.innerHTML=sample?'<button class="ghost">In-depth reading</button>':'';if(sample)act.firstChild.onclick=()=>gen()};
   const render=()=>{
     vsw.hidden=false;vsw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rMode));
@@ -1360,7 +1401,7 @@ async function loadReading(cid,key,id,task,dataFn,quickFn){
     else buildDash()};
   vsw.querySelectorAll('button').forEach(b=>b.onclick=()=>{rMode=b.dataset.v;store.lset('rmode',rMode);render()});
   const gen=async()=>{
-    if(!sample){box.innerHTML='<p class="note err">Readings need Claude. '+needC()+'</p>';return}
+    if(!sample){box.innerHTML=proLocked()?proCard():'<p class="note err">Readings need Claude. '+needC()+'</p>';return}
     if(running[id])running[id].abort();const ac=new AbortController();running[id]=ac;vsw.hidden=true;
     act.innerHTML='<button class="ghost">Stop</button>';act.firstChild.onclick=()=>ac.abort();
     let lastN=-1;const prog=t=>{const hs=(t||'').split('\n').filter(l=>/^#{2,3} /.test(l)).map(l=>l.replace(/^#+ /,'').trim()),n=hs.length;if(n===lastN&&t)return;lastN=n;
@@ -1409,7 +1450,7 @@ const frMe=()=>FR.dir.find(p=>p.uid===store.uid);
 const frConn=()=>new Set(FR.settings.conn||[]);
 const frState=p=>{const mine=frConn().has(p.uid),theirs=(p.conn||[]).includes(store.uid);return mine&&theirs?'friend':mine?'sent':theirs&&!(FR.settings.ignored||[]).includes(p.uid)?'incoming':'none'};
 const UNAME=/^[a-z0-9_]{3,20}$/,BK=window.ASTRO_BACKEND||null;
-const needC=()=>!BK?'Open this page on claude.ai while signed in, and allow it to ask Claude when prompted.':BK.signedIn&&!BK.signedIn()?'Sign in to your Astrologist account to use it.':'The Claude connection isn\'t switched on for this site yet.';
+const needC=()=>proLocked()?`This is part of Astrologist Pro (${PRO_PRICE}). Open Account to join.`:!BK?'Open this page on claude.ai while signed in, and allow it to ask Claude when prompted.':BK.signedIn&&!BK.signedIn()?'Sign in to your Astrologist account to use it.':'The Claude connection isn\'t switched on for this site yet.';
 const b64e=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0)));
 const personaCode=()=>{const c=ownById(FR.settings.primary);return c&&FR.settings.uname?'ASTRO-'+b64e(JSON.stringify({v:1,u:FR.settings.uname,c:slimChart(c)})):''};
@@ -1424,7 +1465,7 @@ async function frLoad(){FR.err='';friends=codeFriends();FR.dir=[];if(!store.db||
   try{const snap=await tmo(store.db.collection('profiles').get());FR.dir=snap.docs.map(d=>cpd(d.data())).filter(p=>p&&p.uid&&p.uname)}catch(e){FR.err='Could not load your friends just now. Please try again later.';return}
   if(frMe())FR.canShare=true;
   friends=codeFriends().filter(f=>!FR.dir.some(p=>p.uname===f.id.slice(3)&&frState(p)==='friend')).concat(FR.dir.filter(p=>p.uid!==store.uid&&p.chart&&p.chart.P&&frState(p)==='friend').map(p=>({...p.chart,id:'f_'+p.uid,fuid:p.uid,friend:true,label:`${p.chart.name} (@${p.uname})`})));await grLoad();frBadge()}
-function frBadge(){const b=$('#frBadge');if(!b)return;const n=FR.dir.filter(p=>p.uid!==store.uid&&frState(p)==='incoming').length+grInvites().length;b.hidden=!n;b.textContent=n}
+function frBadge(){const b=$('#frBadge');if(!b)return;const n=FR.dir.filter(p=>p.uid!==store.uid&&frState(p)==='incoming').length+grInvites().length;b.hidden=!n;b.textContent=n;const b2=$('#frBadge2');if(b2){b2.hidden=!n;b2.textContent=n}}
 const frReady=()=>!!(FR.settings.uname&&FR.settings.primary&&ownById(FR.settings.primary));
 async function frPublish(){if(!store.db||!store.uid)return false;const ref=store.db.doc('profiles/'+store.uid),cur=frMe();
   try{if(!frReady()){if(cur)await tmo(ref.delete());FR.dir=FR.dir.filter(p=>p.uid!==store.uid);return true}
@@ -1921,8 +1962,8 @@ function bindGroup(g){const own=g.owner===store.uid,save=async(mut,focus)=>{try{
   app.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{const id=b.dataset.gp,c=b.dataset.gc;b.disabled=true;save(me=>{const r=me.resp[g.id];if(!r)return;r.pick=r.pick||{};if(r.pick[c]===id)delete r.pick[c];else{r.pick[c]=id;grSnap(r,id)}},`[data-gp="${id}"]`)})}
 function viewHome(){
   const prim=FR.settings.primary&&ownById(FR.settings.primary);if(prim)frPublish();
-  app.innerHTML=`<div class="band wrap">${charts.length&&!prim?`<div class="primask">${ic('star','ic mi')}<div><strong>Choose your primary persona</strong><p class="small muted" style="margin:2px 0 8px">This is the chart that represents you. It's the only one friends you connect with on the <a href="#friends" id="primFr">Friends</a> page will see.</p><div class="chips">${charts.map(c=>`<button type="button" class="chip" data-setprim="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div></div>`:''}<div class="rhead"><div><h1>Your charts</h1><p class="muted" style="margin:0">${charts.length} ${charts.length===1?'persona':'personas'}. Open one to see its summary, full analysis, reports and horoscopes.</p></div><button class="pri" id="hNew">Add a chart</button></div>
-  <div class="cards" style="margin-top:20px">${charts.map(c=>{const P=c.P||{};return`<div class="pwrap"><button class="pdel" type="button" data-del="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" title="Delete ${esc(c.name)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pcard" data-id="${esc(c.id)}">${wheel(c,true)}<span>${prim&&prim.id===c.id?'<span class="primtag">★ Primary persona</span><br>':''}<strong style="font-size:18px">${esc(c.name)}</strong><br><span class="muted small">${P.Sun?'Sun '+signOf(P.Sun.lon):''}${P.Moon?' · Moon '+signOf(P.Moon.lon):''}${P.Ascendant?' · '+signOf(P.Ascendant.lon)+' rising':''}</span><br><span class="muted small">${c.date?esc(c.date):'No birth date'}</span></span></button></div>`}).join('')}</div><div style="margin-top:28px">${backupBox()}</div></div>`;bindBackup();
+  app.innerHTML=`<div class="band wrap">${introCard('home')}${charts.length&&!prim?`<div class="primask">${ic('star','ic mi')}<div><strong>Choose your primary persona</strong><p class="small muted" style="margin:2px 0 8px">This is the chart that represents you. It's the only one friends you connect with on the <a href="#friends" id="primFr">Friends</a> page will see.</p><div class="chips">${charts.map(c=>`<button type="button" class="chip" data-setprim="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div></div>`:''}<div class="rhead"><div><h1>Your charts</h1><p class="muted" style="margin:0">${charts.length} ${charts.length===1?'persona':'personas'}. Open one to see its summary, full analysis, reports and horoscopes.</p></div><button class="pri" id="hNew">Add a chart</button></div>
+  <div class="cards" style="margin-top:20px">${charts.map(c=>{const P=c.P||{};return`<div class="pwrap"><button class="pdel" type="button" data-del="${esc(c.id)}" aria-label="Delete ${esc(c.name)}" title="Delete ${esc(c.name)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pcard" data-id="${esc(c.id)}">${wheel(c,true)}<span>${prim&&prim.id===c.id?'<span class="primtag">★ Primary persona</span><br>':''}<strong style="font-size:18px">${esc(c.name)}</strong><br><span class="muted small">${P.Sun?'Sun '+signOf(P.Sun.lon):''}${P.Moon?' · Moon '+signOf(P.Moon.lon):''}${P.Ascendant?' · '+signOf(P.Ascendant.lon)+' rising':''}</span><br><span class="muted small">${c.date?esc(c.date):'No birth date'}</span></span></button></div>`}).join('')}</div><div style="margin-top:28px">${backupBox()}</div></div>`;bindBackup();bindIntro();
   app.querySelectorAll('[data-setprim]').forEach(b=>b.onclick=async()=>{FR.settings.primary=b.dataset.setprim;await frSaveSettings();await frPublish();await frLoad();viewHome()});const fl=$('#primFr');if(fl)fl.onclick=()=>go('friends');
   $('#hNew').onclick=()=>go('new');app.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>go('c-'+b.dataset.id));app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delChart(byId(b.dataset.del)));
 }
@@ -1933,7 +1974,7 @@ function pRow(k,p){const s=p?Math.floor(nrm(p.lon)/30):'',d=p?nrm(p.lon)%30:null
 function viewForm(c){
   const e=c||{method:'calculated',tz:''};const isNew=!c;
   app.innerHTML=`<div class="band wrap" style="max-width:900px">
-  <h1>${isNew?'Add a birth chart':'Edit '+esc(e.name)}</h1>
+  ${isNew&&!charts.length?introCard('new'):''}<h1>${isNew?'Add a birth chart':'Edit '+esc(e.name)}</h1>
   <p class="muted">Each chart becomes its own persona area. Only the details you give are used: nothing is guessed.${isNew&&!charts.length?' Have a backup file? <label class="linkish">Restore it<input type="file" id="bkLoad" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>. <span id="bkOut" aria-live="polite"></span>':''}</p>
   <form id="f" novalidate>
   <div class="card"><h3>Who is this chart for?</h3><div class="grid">
@@ -1973,7 +2014,7 @@ function viewForm(c){
   <div id="fErr"></div>
   <div class="actions"><button class="pri" type="submit">${isNew?'Create chart':'Save changes'}</button>${isNew?(charts.length?'<button type="button" class="ghost" id="fCancel">Cancel</button>':''):`<button type="button" class="ghost" id="fCancel">Cancel</button><button type="button" class="ghost" id="fDel" style="margin-left:auto;color:var(--acc)">Delete chart</button>`}</div>
   </form></div>`;
-  bindBackup();const f=$('#f');let method=e.method,pl=e.method!=='calculated'?e.P||{}:{},zodiac='tropical',pCusps=e.method==='photo'&&e.cusps?e.cusps:null,pDerived=false,pHsys='';
+  bindBackup();bindIntro();const f=$('#f');let method=e.method,pl=e.method!=='calculated'?e.P||{}:{},zodiac='tropical',pCusps=e.method==='photo'&&e.cusps?e.cusps:null,pDerived=false,pHsys='';
   const body=()=>{
     const mb=$('#mBody');
     if(method==='calculated')mb.innerHTML=`<p>Planet positions, Ascendant, Midheaven and Placidus houses are calculated from the birth date, time and place below, using the Astronomy Engine ephemeris.${astroOK?'':' <strong>The ephemeris library did not load, so calculation is unavailable right now.</strong>'}</p>`;
@@ -2086,7 +2127,55 @@ Write stems in pinyin from ${JSON.stringify(STEMS)} and branches in pinyin from 
 function delChart(c){if(!c)return;confirmDlg(`Delete ${c.name}? This removes the chart and all its saved readings, and can't be undone unless you have a backup file.`,'Delete persona',async()=>{await store.remove(c.id);charts=charts.filter(x=>x.id!==c.id);if(view.compare===c.id)view.compare='';if(FR.settings.primary===c.id){FR.settings.primary=null;await frSaveSettings();await frPublish()}location.hash==='#home'?route():go('home')})}
 function confirmDlg(msg,label,fn){const d=$('#dlg');d.innerHTML=`<div class="dialog" role="dialog" aria-modal="true"><div class="card"><p style="margin-top:0">${esc(msg)}</p><div class="actions"><button class="pri" id="dOk">${esc(label)}</button><button class="ghost" id="dNo">Cancel</button></div></div></div>`;$('#dNo').onclick=()=>d.innerHTML='';$('#dOk').onclick=async()=>{d.innerHTML='';await fn()};$('#dNo').focus()}
 
-const TABS=[['overview','Overview'],['western','Western analysis'],['vedic','Vedic'],['chinese','Chinese'],['numerology','Numerology'],['mbti','Personality type'],['reports','Reports'],['horoscopes','Horoscopes']];
+
+/* ---------- simpler navigation: intros, phone bottom nav, account and Pro ---------- */
+const TAB_INFO={overview:['Your chart at a glance','A plain-language summary, today’s sky for you and ideas picked from your chart.'],
+  western:['Western astrology','The classic reading of your planets, signs, houses and the angles (aspects) between them.'],
+  vedic:['Vedic astrology','Indian (Jyotish) astrology: your sidereal signs, Moon mansion (nakshatra) and life periods (dashas).'],
+  chinese:['Chinese astrology','Your Chinese zodiac animals and BaZi Four Pillars, worked out from your birth date and time.'],
+  numerology:['Numerology','Meaningful numbers from your birth date and name, such as your Life Path.'],
+  mbti:['Personality type','Your MBTI type, how your mind works, and how it compares with your chart.'],
+  reports:['Reports','Focused reports on one area of life: personality, love, career, health, purpose and compatibility.'],
+  horoscopes:['Horoscopes','Daily, monthly and yearly forecasts from the planets moving through your chart.']};
+const tabIntro=k=>TAB_INFO[k]?`<div class="tabintro">${ic(TAB_IC[k],'ic')}<p><b>${TAB_INFO[k][0]}</b>${TAB_INFO[k][1]}</p></div>`:'';
+const INTRO_KEY='astro:intro';
+function introCard(where){if(localStorage.getItem(INTRO_KEY)==='1')return'';
+  return`<section class="introc" id="introC" aria-labelledby="introH"><h2 id="introH">New to Astrologist?</h2><p class="muted" style="margin:0">Here is how it works.</p>
+  <ol><li><b>Add a birth chart</b> for yourself or someone you know. Date, time and place give the most accurate chart.</li><li><b>Open the chart</b> and move between the sections below. Each one starts with a short note on what it covers.</li><li><b>Go deeper</b> with in-depth readings written by Claude${BK&&BK.aiOn&&BK.aiOn()?', part of Astrologist Pro':''}.</li></ol>
+  <details class="introd"><summary>What each section covers</summary><ul>${TABS.map(([k])=>`<li>${ic(TAB_IC[k],'ic')}<span><b>${TAB_INFO[k][0]}</b>${TAB_INFO[k][1]}</span></li>`).join('')}</ul></details>
+  <button type="button" class="ghost" id="introOk" style="margin-top:10px">Got it, hide this</button></section>`}
+function bindIntro(){const b=$('#introOk');if(b)b.onclick=()=>{localStorage.setItem(INTRO_KEY,'1');const c=$('#introC');if(c)c.remove()}}
+const PRO_PRICE='£1.50 a month';
+const proLocked=()=>!!(BK&&BK.isPro&&BK.signedIn&&BK.signedIn()&&BK.aiOn&&BK.aiOn()&&!BK.isPro());
+const proCard=(what='In-depth readings')=>`<div class="procard"><div class="prohd">${ic('lock','ic')}<div><strong>${what} are part of Astrologist Pro</strong><p class="small muted">Pro unlocks everything written by Claude: in-depth readings and reports with PDF downloads, reading chart photos, and extra group ideas. ${PRO_PRICE}, cancel any time.</p></div></div>${BK&&BK.billingOn&&BK.billingOn()?`<button type="button" class="pri" data-pro="up">${ic('crown','ic')}Join Pro for ${PRO_PRICE}</button>`:'<p class="small muted" style="margin:0">Pro sign-up opens soon.</p>'}</div>`;
+const proMini=()=>`<div class="promini">${ic('lock','ic')}<span><strong>In-depth reading</strong> by Claude, with sources and a PDF, is part of Pro (${PRO_PRICE}).</span>${BK&&BK.billingOn&&BK.billingOn()?'<button type="button" class="pri" data-pro="up">Join Pro</button>':''}</div>`;
+function toast(t,ms=5000){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.className='toast';n.setAttribute('role','status');document.body.appendChild(n)}n.textContent=t;n.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{n.hidden=true},ms)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pro]');if(!b||!BK)return;const t=b.innerHTML;b.disabled=true;b.textContent=b.dataset.pro==='manage'?'Opening your billing page…':'Opening secure checkout…';
+  try{await(b.dataset.pro==='manage'?BK.manage():BK.upgrade())}catch(x){b.disabled=false;b.innerHTML=t;toast((x&&x.message)||'Sorry, that did not work. Please try again.')}});
+function acctSheet(){const d=$('#dlg'),si=!!(BK&&BK.signedIn&&BK.signedIn()),pro=!!(BK&&BK.isPro&&BK.isPro());
+  d.innerHTML=`<div class="sheet" id="acctS"><div class="card" role="dialog" aria-modal="true" aria-labelledby="acctH"><div class="trow"><h2 id="acctH">Account</h2>${pro?`<span class="protag">${ic('crown','ic')}PRO</span>`:''}</div>
+  <p class="muted small" style="margin:0 0 14px">${si?`Signed in as ${esc(store.who||'')}`:'Not signed in. Sign in to save charts to your account.'}</p>
+  ${si&&BK.aiOn&&BK.aiOn()?(pro?`<p style="margin:0">You're on <b>Astrologist Pro</b>. In-depth readings, reports and photo reading are unlocked.</p><div class="actions"><button type="button" class="ghost" data-pro="manage">Manage or cancel subscription</button></div>`:proCard('Claude readings')):''}
+  <div class="actions"><button type="button" class="ghost" id="acctNav">Your charts</button>${si?'<button type="button" class="ghost" id="acctOut">Sign out</button>':'<button type="button" class="pri" id="acctIn">Sign in</button>'}<button type="button" class="ghost" id="acctX">Close</button></div></div></div>`;
+  const close=()=>{d.innerHTML='';const f=$('[data-bn=acct]')||$('#navPro');if(f)f.focus()};
+  $('#acctX').onclick=close;$('#acctS').onclick=e=>{if(e.target.id==='acctS')close()};$('#acctS').onkeydown=e=>{if(e.key==='Escape')close()};
+  $('#acctNav').onclick=()=>{close();go(charts.length?'home':'new')};
+  if($('#acctOut'))$('#acctOut').onclick=()=>BK.signOut();if($('#acctIn'))$('#acctIn').onclick=()=>{localStorage.removeItem('astro:guest');location.reload()};
+  $('#acctX').focus()}
+function navInit(){
+  if(!$('#bnav')){const n=document.createElement('nav');n.id='bnav';n.className='bnav';n.setAttribute('aria-label','Main');
+    const items=[['home','home','Charts'],['friends','users','Friends'],['new','plus','Add chart']].concat(BK?[['acct','person','Account']]:[]);
+    n.innerHTML=items.map(([k,i,t])=>`<button type="button" data-bn="${k}"${k==='new'?' class="bnadd"':''}>${ic(i,'ic')}<span>${t}</span>${k==='friends'?'<span class="nbadge" id="frBadge2" hidden></span>':''}</button>`).join('');
+    document.body.appendChild(n);n.onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const k=b.dataset.bn;if(k==='acct')acctSheet();else if(k==='home')go(charts.length?'home':'new');else go(k)}}
+  const hp=$('#navPro');if(hp)hp.remove();
+  if(BK&&BK.signedIn&&BK.signedIn()&&BK.aiOn&&BK.aiOn()){const b=document.createElement('button');b.id='navPro';b.type='button';b.className=BK.isPro()?'ghost':'ghost';b.innerHTML=BK.isPro()?`${ic('crown','ic')}Pro`:`${ic('crown','ic')}Go Pro`;b.onclick=acctSheet;const nn=$('#navNew');if(nn)nn.before(b)}
+  navSync()}
+function navSync(){const h=location.hash.slice(1)||(charts.length?'home':'new'),k=h==='friends'||h.startsWith('g-')?'friends':h==='new'?'new':(h==='home'||h.startsWith('c-')||h.startsWith('edit-'))?'home':'';document.querySelectorAll('[data-bn]').forEach(b=>b.dataset.bn===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+window.addEventListener('hashchange',navSync);
+const OV_TABS=[['summary','sparkle','Summary','The big picture of your chart in plain words.'],['today','sun','Today','A daily reminder and how today’s sky touches your chart.'],['ideas','star','Ideas for you','Things to read, listen to, cook and do this week, picked from your chart.'],['details','wheel','Chart details','The exact positions, element balance and aspects behind every reading.']];
+function ovPick(k){if(!OV_TABS.some(x=>x[0]===k))k='summary';try{localStorage.setItem('astro:ov',k)}catch{}view.ov=k;const t=$('#tab');if(!t)return;
+  t.querySelectorAll('[data-ovt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ovt===k));t.querySelectorAll('[data-ov]').forEach(p=>p.hidden=p.dataset.ov!==k);const d=t.querySelector('.subdesc');if(d)d.textContent=OV_TABS.find(x=>x[0]===k)[3]}
+const TABS=[['overview','Overview'],['western','Western'],['vedic','Vedic'],['chinese','Chinese'],['numerology','Numerology'],['mbti','Personality'],['reports','Reports'],['horoscopes','Horoscopes']];
 function tabFade(n){if(!n)return;const f=()=>{n.classList.toggle('fl',n.scrollLeft>4);n.classList.toggle('fr',n.scrollLeft+n.clientWidth<n.scrollWidth-4)};n.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();const s=n.querySelector('[aria-selected=true]');if(s&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,s.offsetLeft-24)}
 document.addEventListener('click',e=>{document.querySelectorAll('details.morem[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.morem[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
@@ -2107,17 +2196,19 @@ function viewChart(id){
   renderTab(c);
 }
 const needAstro='<p class="note err">The ephemeris library did not load, so this section cannot be calculated. Reload the page to try again.</p>';
-function renderTab(c){
+function renderTab(c){renderTab0(c);const t=$('#tab');if(t&&!t.querySelector(':scope>.tabintro'))t.insertAdjacentHTML('afterbegin',tabIntro(view.tab));t.querySelectorAll('[data-ovt]').forEach(b=>b.onclick=()=>ovPick(b.dataset.ovt))}
+function renderTab0(c){
   const t=$('#tab'),P=c.P,cd=()=>chartData(c);
   if(view.tab==='overview'){
     const as=natalAspects(P),b=balance(P),tot=b.e.reduce((x,y)=>x+y,0)||1;
-    t.innerHTML=todayCards(c)+recCard(c)+`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start">
+    const ov=view.ov||localStorage.getItem('astro:ov')||'summary',sec=(k,h)=>`<div data-ov="${k}" role="tabpanel">${h}</div>`;
+    t.innerHTML=`<div class="subtabs" role="tablist" aria-label="Overview sections">${OV_TABS.map(([k,i,l])=>`<button type="button" role="tab" data-ovt="${k}">${ic(i,'ic')}${l}</button>`).join('')}</div><p class="subdesc"></p>`+sec('today',todayCards(c)||'<p class="muted">Today’s notes need a birth date.</p>')+sec('ideas',recCard(c)||'<p class="muted">Ideas need a birth date.</p>')+sec('details',`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start">
     <section class="card"><h2>Placements</h2><table class="stack"><thead><tr><th>Point</th><th>Position</th><th>House</th></tr></thead><tbody>${POINTS.filter(k=>P[k]).map(k=>`<tr><td><span class="sym">${g(k)}</span> ${k}${P[k].retro?' <span class="muted small">R</span>':''}</td><td class="num" style="text-align:left">${fmtLon(P[k].lon)}</td><td>${P[k].house||''}</td></tr>`).join('')}</tbody></table>
     ${c.houseSystem?`<p class="small muted">Houses: ${esc(c.houseSystem)}.</p>`:'<p class="small muted">No houses: birth time or house data not given.</p>'}</section>
     <section class="card"><h2>Balance</h2><div class="bars">${ELEM.map((e,i)=>`<div class="row"><span>${e}</span><span class="bar"><i style="width:${b.e[i]/tot*100}%;background:${ECOL[i]}"></i></span><span>${b.e[i]}</span></div>`).join('')}${MODE.map((m,i)=>`<div class="row"><span>${m}</span><span class="bar"><i style="width:${b.m[i]/tot*100}%;background:var(--mute)"></i></span><span>${b.m[i]}</span></div>`).join('')}</div>
     <p class="small muted">Counts the ten planets and the Ascendant.</p>
-    <details class="aspd"><summary><h2>Major aspects</h2><span class="small muted">${as.length}</span></summary>${as.length?`<table><tbody>${as.map(x=>`<tr><td>${x.a} <span class="muted">${x.type.toLowerCase()}</span> ${x.b}</td><td class="num">${x.orb.toFixed(1)}°</td></tr>`).join('')}</tbody></table>`:'<p class="muted">None within orb.</p>'}</details></section></div>`+
-    ''+readingCard(c.id,'summary','Birth chart summary','Write the birth chart summary overview for this person: the Sun, Moon and Ascendant (the big three), the dominant element and modality, the chart ruler, the three tightest aspects, and the overall theme of the chart. At least one in-depth paragraph per item, explaining how each conclusion follows from the data.',cd,()=>quick(c,'summary'));
+    <details class="aspd"><summary><h2>Major aspects</h2><span class="small muted">${as.length}</span></summary>${as.length?`<table><tbody>${as.map(x=>`<tr><td>${x.a} <span class="muted">${x.type.toLowerCase()}</span> ${x.b}</td><td class="num">${x.orb.toFixed(1)}°</td></tr>`).join('')}</tbody></table>`:'<p class="muted">None within orb.</p>'}</details></section></div>`)+
+    `<div data-ov="summary" role="tabpanel">`+readingCard(c.id,'summary','Birth chart summary','Write the birth chart summary overview for this person: the Sun, Moon and Ascendant (the big three), the dominant element and modality, the chart ruler, the three tightest aspects, and the overall theme of the chart. At least one in-depth paragraph per item, explaining how each conclusion follows from the data.',cd,()=>quick(c,'summary'))+'</div>';ovPick(ov);
   }else if(view.tab==='western'){
     t.innerHTML=readingCard(c.id,'w-planets','Planets and points','Full Western natal analysis of every listed planet and point: one ### section each, covering its sign, its house (if given) and retrograde status. At least one in-depth paragraph per placement, explaining the reasoning from the sign, house and planetary meanings.',cd,()=>quick(c,'w-planets'))+
       readingCard(c.id,'w-aspects','Aspects','Analyse every major aspect listed in the data: one ### section per aspect, at least one in-depth paragraph each, explaining what the two planets represent, the nature of the aspect and how tight the orb is. Do not discuss aspects that are not listed.',cd,()=>quick(c,'w-aspects'))+
@@ -2180,6 +2271,10 @@ window.addEventListener('hashchange',route);
   try{charts=await store.list()}catch(e){charts=[];$('#status').textContent='Could not load saved charts: '+(e.message||e.code||e)}
   charts.sort((a,b)=>(a.created||0)-(b.created||0));
   try{await frInit();await frPublish()}catch{}
+  navInit();
+  if(/^#pro=/.test(location.hash)){const ok=location.hash==='#pro=welcome';history.replaceState(null,'',location.pathname+location.search+'#home');
+    if(ok&&BK&&BK.afterCheckout){toast('Finishing your Pro sign-up…',20000);BK.afterCheckout().then(async pro=>{sample=await use('sample');navInit();toast(pro?'Welcome to Pro! In-depth readings are now unlocked.':'Payment received. Pro can take a minute to switch on, so reload the page shortly.',8000);route()})}
+    else if(!ok)toast('No problem: you were not charged. You can join Pro any time from Account.')}
   route();
   sample=await sp;downloads=await dp;if((downloads||sample)&&location.hash.startsWith('#c-'))route();
 })();

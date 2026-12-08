@@ -14,6 +14,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let sb = null, session = null, cfg = { supabaseUrl: '', supabaseAnonKey: '', ai: false };
+  let plan = { pro: false, billing: false, known: false };
   let resolveReady;
   const ready = new Promise((r) => (resolveReady = r));
 
@@ -202,13 +203,34 @@
     },
   };
 
+  /* ---------- Pro plan (Stripe) through /api/billing ---------- */
+  async function billing(action) {
+    const { data: { session: s } } = await sb.auth.getSession();
+    const res = await fetch('/api/billing', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (s ? s.access_token : '') }, body: JSON.stringify({ action }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw { code: j.code || 'error', message: j.message || 'The payment service is unavailable.' };
+    return j;
+  }
+  async function loadPlan() {
+    if (!session) { plan = { pro: false, billing: !!cfg.billing, known: true }; return plan; }
+    try { const j = await billing('status'); plan = { pro: !!j.pro, billing: !!j.billing, known: true }; }
+    catch { plan = { pro: false, billing: !!cfg.billing, known: true }; }
+    return plan;
+  }
+  // After paying, Stripe sends the user back to #pro=welcome. The webhook can take a few seconds,
+  // so check the plan a few times before giving up.
+  async function afterCheckout() {
+    for (let i = 0; i < 8 && !plan.pro; i++) { await new Promise((r) => setTimeout(r, 1500)); await loadPlan(); }
+    return plan.pro;
+  }
+
   window.claude = {
     use: async (name) => {
       await ready;
       if (name === 'downloads') return downloads;
       if (name === 'db') return session ? db : null;
       if (name === 'user') return session ? user : null;
-      if (name === 'sample') return session && cfg.ai ? sample : null;
+      if (name === 'sample') return session && cfg.ai && plan.pro ? sample : null;
       return null;
     },
   };
@@ -217,6 +239,13 @@
     ready,
     signedIn: () => !!session,
     aiOn: () => !!cfg.ai,
+    // Pro plan: Claude features need an active £1.50/month subscription.
+    isPro: () => !!plan.pro,
+    billingOn: () => !!(plan.billing || cfg.billing),
+    refreshPlan: loadPlan,
+    afterCheckout,
+    async upgrade() { const j = await billing('checkout'); location.href = j.url; },
+    async manage() { const j = await billing('portal'); location.href = j.url; },
     // Food and drink places from Geoapify, through /api/places so the key stays on the server
     placesOn: () => !!(cfg.places && session),
     async places(lat, lon, r, signal, kind = 'food') {
@@ -259,7 +288,7 @@
       </form>
       <p class="small" style="margin:8px 0 0">${mode === 'in' ? '<button type="button" class="lnk" data-m="reset">Forgot your password?</button>' : mode === 'reset' ? '<button type="button" class="lnk" data-m="in">Back to sign in</button>' : ''}</p>
       <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button type="button" class="ghost" id="authGuest" style="width:100%">Continue without an account</button><p class="small muted" style="margin:6px 0 0">Charts are then kept in this browser only, and friends can only be added with persona codes.</p></div>`;
-    const done = async () => { const { data } = await sb.auth.getSession(); session = data.session; box.remove(); const ab = $('#acctBtn'); if (ab) ab.remove(); accountButton(); resolveReady(); };
+    const done = async () => { const { data } = await sb.auth.getSession(); session = data.session; await loadPlan(); box.remove(); const ab = $('#acctBtn'); if (ab) ab.remove(); accountButton(); resolveReady(); };
     const msg = (t, bad) => { const m = $('#authM'); m.textContent = t; m.className = 'small msg ' + (bad ? 'bad' : 'ok'); };
     box.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => gate(b.dataset.m)));
     const g = $('#authGuest');
@@ -347,7 +376,7 @@
     session = data.session;
     const go = () => { accountButton(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-    if (session) { resolveReady(); return; }
+    if (session) { await loadPlan(); resolveReady(); return; }
     if (localStorage.getItem('astro:guest') === '1') { resolveReady(); return; }
     gate('in');
   }

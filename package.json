@@ -9,6 +9,6 @@
     "@anthropic-ai/sdk": "^1.17.0"
   },
   "scripts": {
-    "test": "node --test tests/chart-accuracy.test.mjs tests/places.test.mjs"
+    "test": "node --test tests/chart-accuracy.test.mjs tests/places.test.mjs tests/billing.test.mjs"
   }
 }
