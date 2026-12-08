@@ -1,7 +1,8 @@
 // In-depth readings: the browser sends the prompt here, and this function calls the
 // Claude API with the secret ANTHROPIC_API_KEY, streaming the text back as it is written.
-// Only signed-in users can call it, so strangers can't spend your API credit.
+// Only signed-in members of the Pro plan can call it, so nobody else can spend your API credit.
 import Anthropic from '@anthropic-ai/sdk';
+import { signedInUser, isPro } from './_pro.js';
 
 // The key can be saved in Vercel as ANTHROPIC_API_KEY or CLAUDE_KEY.
 const API_KEY = process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_KEY;
@@ -14,15 +15,6 @@ const EFFORT = { quick: 'low', default: 'medium', complex: 'high' };
 const MAX_PROMPT_CHARS = 400_000;
 const MAX_IMAGES = 8;
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
-
-async function signedInUser(req) {
-  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return null;
-  const r = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: process.env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` },
-  });
-  return r.ok ? r.json() : null;
-}
 
 const CACHE_SPLIT = '\n\n<TASK>\n';
 function splitForCache(prompt) {
@@ -39,6 +31,7 @@ export default async function handler(req, res) {
   if (!API_KEY) return res.status(503).json({ code: 'not_granted', message: 'In-depth readings are not set up on this site.' });
   const who = await signedInUser(req).catch(() => null);
   if (!who) return res.status(401).json({ code: 'not_granted', message: 'Please sign in to use in-depth readings.' });
+  if (!(await isPro(who).catch(() => false))) return res.status(402).json({ code: 'pro_required', message: 'In-depth readings are part of Astrologist Pro (£1.50 a month).' });
 
   const body = req.body || {};
   const images = Array.isArray(body.images) ? body.images.slice(0, MAX_IMAGES) : [];

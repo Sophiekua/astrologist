@@ -52,11 +52,33 @@ It runs on:
 
 4. Press **Deploy**. Every push to `main` redeploys automatically, and other branches get preview links.
 
+### 3. Pro plan (£1.50 a month, through Stripe)
+
+Everything written by Claude (in-depth readings and reports, chart-photo reading, Claude's extra group ideas) is only available to members of Astrologist Pro. The quick readings, charts, horoscopes and groups stay free.
+
+1. In Supabase, open **SQL Editor → New query**, paste everything from `supabase/pro.sql` and press **Run**.
+2. In Supabase, open **Project Settings → API keys** and copy the **service_role** (secret) key.
+3. In Stripe, open **Developers → API keys** and copy the **Secret key** (`sk_live_…`, or `sk_test_…` while testing).
+4. In Stripe, open **Developers → Webhooks → Add destination**. Use the endpoint `https://<your site>/api/stripe-webhook` and choose these events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy the **Signing secret** (`whsec_…`).
+5. In Stripe, open **Settings → Billing → Customer portal** and switch it on, so members can update their card or cancel.
+6. Add these in Vercel under **Settings → Environment Variables**, then redeploy:
+
+| Name | Value |
+|---|---|
+| `STRIPE_SECRET_KEY` | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Webhook signing secret |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role key. Server only: the webhook uses it to record subscriptions. |
+| `STRIPE_PRICE_ID` | *(optional)* A Stripe price (`price_…`). Without it, checkout charges £1.50 a month for "Astrologist Pro". |
+| `PRO_EMAILS` | *(optional)* Comma-separated emails that get Pro free, for you and testers. |
+| `SITE_URL` | *(optional)* Your public address, for example `https://astrologist.vercel.app`, used for the return links from Stripe. |
+
+Until `STRIPE_SECRET_KEY` is set, the Pro card says sign-up opens soon, and only `PRO_EMAILS` accounts can use Claude.
+
 ### Costs to know about
 
-- Vercel's free Hobby plan is for personal, non-commercial use. Its time limit on functions can cut off very long in-depth readings. If that happens, upgrade the plan or lower `max_tokens` in `api/reading.js`.
+- Vercel's free Hobby plan is for personal, non-commercial use, so taking Pro payments needs a paid Vercel plan. Its time limit on functions can cut off very long in-depth readings. If that happens, upgrade the plan or lower `max_tokens` in `api/reading.js`.
 - The Supabase free tier is plenty for a small group of users.
-- The Claude API is billed per use. Only signed-in users can trigger it, but there is no per-user limit yet. Keep an eye on usage in the Anthropic Console, and set a spend limit there.
+- The Claude API is billed per use. Only Pro members can trigger it, but there is no per-user limit yet. Keep an eye on usage in the Anthropic Console, and set a spend limit there.
 
 ## How privacy works
 
